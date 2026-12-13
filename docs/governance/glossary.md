@@ -7,7 +7,7 @@ Generated from the Trustee operations semantic model (`fabric/semantic_model.py`
 | Measure | Meaning | Area |
 |---|---|---|
 | Estate gross value | Gross value of assets collected for deceased estates. | Estates |
-| Matters | Number of matters. | Matters |
+| Matters | Number of matters. Blank where fewer than 5. | Matters |
 | Matters closed | Matters closed in the period (by closed date). | Matters |
 | Matters opened | Matters opened in the period (by opened date). | Matters |
 | Matters with an unknown officer | Matters whose officer id is not in the officer list. | Data quality |
@@ -20,13 +20,13 @@ Generated from the Trustee operations semantic model (`fabric/semantic_model.py`
 | Money out | Money paid out of client accounts (shown positive). | Money |
 | Net flow | Money in less money out. | Money |
 | Payments after death | Financial administration payments dated after the client died: direct debits that should have been stopped. | Data quality |
-| Transactions | Number of transactions. | Money |
+| Transactions | Number of transactions. Blank where fewer than 5. | Money |
 | Value paid after death | Value of payments dated after the client died. | Data quality |
 | Median days open at stage | Median days open, for open estates at this stage. | Estates |
 | Open estates at stage | Open deceased estates whose latest milestone is this stage: where the work is waiting. | Estates |
 | Median days on step | Median days between a milestone and the one before it. | Estates |
 | Median days referral to grant | Median days from referral to the grant being issued. | Estates |
-| Complaints | Complaints received. | Complaints |
+| Complaints | Complaints received. Blank where fewer than 5. | Complaints |
 | Complaints per 1,000 matters | Complaints for every 1,000 matters. | Complaints |
 | Median days to resolve | Median days from received to resolved. | Complaints |
 | Unresolved complaints | Complaints not resolved at the extract date. | Complaints |

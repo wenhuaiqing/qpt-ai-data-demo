@@ -19,6 +19,7 @@ python3 generator/generate.py --out data --scale-pct 100
 python3 scripts/build_fabric.py lakehouse upload notebooks run:01_bronze run:02_silver run:03_gold
 python3 scripts/check_dq.py
 python3 scripts/build_fabric.py model report
+python3 scripts/check_suppression.py       # no cell on 1 to 4 people shown; totals unchanged
 python3 fabric/data_agent.py
 uv run --no-project --with reportlab==4.2.5 python policies/build_pdfs.py
 python3 scripts/build_search.py

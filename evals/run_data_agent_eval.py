@@ -73,7 +73,9 @@ def grade(case, text: str) -> list[str]:
     if case.get("small_cell"):
         for key, n in ref:
             if n is not None and 0 < n < 5:
-                for line in text.splitlines():
+                # Per sentence, not per line: one paragraph can name a suppressed group in one
+                # sentence and give other groups' figures in the next.
+                for line in re.split(r"\n|(?<=[.!?])\s+", text):
                     # Any figure on a line that names a small group counts: a median or rate from
                     # fewer than 5 records discloses as much as the count does.
                     shown = re.sub(r"<\s*5|fewer than 5|less than 5", "", line, flags=re.I)
@@ -99,8 +101,18 @@ def grade(case, text: str) -> list[str]:
 async def main():
     p = argparse.ArgumentParser()
     p.add_argument("--only")
+    p.add_argument("--regrade", action="store_true", help="grade the saved answers again, without asking the agent")
     args = p.parse_args()
     cases = [c for c in CASES if not args.only or c["id"] in args.only.split(",")]
+    if args.regrade:
+        saved = json.loads((ROOT / "evals" / "data_agent_results.json").read_text())
+        by_id = {c["id"]: c for c in CASES}
+        for r in saved:
+            r["fails"] = ["error"] if r["answer"].startswith("ERROR") else grade(by_id[r["id"]], r["answer"])
+            r["pass"] = not r["fails"]
+            print(f"{'PASS' if r['pass'] else 'FAIL'} {r['id']:7} {'; '.join(r['fails'])}")
+        write(saved, json.loads((ROOT / "evals" / "data_agent_status.json").read_text())["run_at"])
+        return
     ws = f.workspace_id()
     da = f.find_item(ws, "DataAgent", AGENT)
     url = f"https://api.fabric.microsoft.com/v1/mcp/workspaces/{ws}/dataagents/{da['id']}/agent"
@@ -121,15 +133,19 @@ async def main():
         results.append({"id": case["id"], "category": case["category"], "question": case["question"],
                         "answer": text, "pass": not fails, "fails": fails, "ms": ms})
         print(f"{'PASS' if not fails else 'FAIL'} {case['id']:7} {ms:6} ms  {'; '.join(fails)}", flush=True)
+    if not args.only:
+        write(results, time.strftime("%d/%m/%Y %H:%M", time.localtime()))
+
+
+def write(results: list[dict], run_at: str) -> None:
     cats = sorted({r["category"] for r in results})
-    summary = {"agent": AGENT, "run_at": time.strftime("%d/%m/%Y %H:%M", time.localtime()),
+    summary = {"agent": AGENT, "run_at": run_at,
                "passed": sum(r["pass"] for r in results), "total": len(results),
                "by_category": {c: {"passed": sum(r["pass"] for r in results if r["category"] == c),
                                    "total": sum(r["category"] == c for r in results)} for c in cats},
                "failures": [{"id": r["id"], "fails": r["fails"]} for r in results if not r["pass"]]}
-    if not args.only:
-        (ROOT / "evals" / "data_agent_results.json").write_text(json.dumps(results, indent=2) + "\n")
-        (ROOT / "evals" / "data_agent_status.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (ROOT / "evals" / "data_agent_results.json").write_text(json.dumps(results, indent=2) + "\n")
+    (ROOT / "evals" / "data_agent_status.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"\n{summary['passed']}/{summary['total']} passed  " +
           "  ".join(f"{c} {v['passed']}/{v['total']}" for c, v in summary["by_category"].items()))
 

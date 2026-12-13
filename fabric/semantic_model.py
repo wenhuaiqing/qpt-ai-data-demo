@@ -151,17 +151,30 @@ RELATIONSHIPS = [
     ("fact_dq_issue", "rule_code", "dim_dq_rule", "rule_code", True),
 ]
 
+# Small-cell suppression, in the model so every consumer inherits it: the report,
+# Copilot, the data agent and the query API. A base measure over records about
+# people returns blank when it rests on 1 to 4 records. Derived measures (open
+# matters, rates, shares) are built on these and inherit it in their own filter
+# context. Data-quality issue counts describe records, not people, and are exempt.
+MIN_CELL = 5
+
+
+def suppress(expr: str, support: str) -> str:
+    return f"VAR __n = {support} RETURN IF ( __n > 0 && __n < {MIN_CELL}, BLANK (), {expr} )"
+
+
 # table -> [(measure, DAX, format, description, display folder)]
 MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
     "fact_matter": [
-        ("Matters", "COUNTROWS ( fact_matter )", "#,0", "Number of matters.", "Matters"),
+        ("Matters", suppress("__n", "COUNTROWS ( fact_matter )"), "#,0",
+         "Number of matters. Blank where fewer than 5.", "Matters"),
         ("Open matters", 'CALCULATE ( [Matters], fact_matter[status] = "Open" )', "#,0",
          "Matters open at the extract date (30/06/2026).", "Matters"),
         ("Matters opened", "[Matters]", "#,0",
          "Matters opened in the period (by opened date).", "Matters"),
         ("Matters closed", "CALCULATE ( [Matters], USERELATIONSHIP ( fact_matter[closed_date_key], dim_date[date_key] ), NOT ISBLANK ( fact_matter[closed_date_key] ) )",
          "#,0", "Matters closed in the period (by closed date).", "Matters"),
-        ("Median days to close", "MEDIAN ( fact_matter[days_to_close] )", "#,0",
+        ("Median days to close", suppress("MEDIAN ( fact_matter[days_to_close] )", "COUNT ( fact_matter[days_to_close] )"), "#,0",
          "Median days from opened to closed, for closed matters with consistent dates.", "Matters"),
         ("Open estates over 12 months",
          'CALCULATE ( [Open matters], fact_matter[matter_type] = "EST", fact_matter[days_open_at_extract] > 365 )', "#,0",
@@ -174,42 +187,44 @@ MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
         ("Open matters per officer FTE",
          "DIVIDE ( [Open matters], CALCULATE ( SUM ( dim_officer[fte] ), TREATAS ( VALUES ( dim_office[office_code] ), dim_officer[office_code] ) ) )",
          "#,0.0", "Open matters for each full-time-equivalent officer in the same offices.", "Matters"),
-        ("Estate gross value", "SUM ( fact_matter[estate_gross_value] )", "$#,0",
+        ("Estate gross value", suppress("SUM ( fact_matter[estate_gross_value] )", "COUNT ( fact_matter[estate_gross_value] )"), "$#,0",
          "Gross value of assets collected for deceased estates.", "Estates"),
         ("Matters with an unknown officer", "CALCULATE ( [Matters], fact_matter[dq_unknown_officer] )", "#,0",
          "Matters whose officer id is not in the officer list.", "Data quality"),
     ],
     "fact_transaction": [
-        ("Money in", 'CALCULATE ( SUM ( fact_transaction[amount] ), fact_transaction[direction] = "IN" )', "$#,0",
+        ("Money in", "CALCULATE ( " + suppress("SUM ( fact_transaction[amount] )", "COUNTROWS ( fact_transaction )") + ', fact_transaction[direction] = "IN" )', "$#,0",
          "Money received into client accounts.", "Money"),
-        ("Money out", 'CALCULATE ( - SUM ( fact_transaction[amount] ), fact_transaction[direction] = "OUT" )', "$#,0",
+        ("Money out", "CALCULATE ( " + suppress("- SUM ( fact_transaction[amount] )", "COUNTROWS ( fact_transaction )") + ', fact_transaction[direction] = "OUT" )', "$#,0",
          "Money paid out of client accounts (shown positive).", "Money"),
         ("Net flow", "[Money in] - [Money out]", "$#,0", "Money in less money out.", "Money"),
-        ("Transactions", "COUNTROWS ( fact_transaction )", "#,0", "Number of transactions.", "Money"),
+        ("Transactions", suppress("__n", "COUNTROWS ( fact_transaction )"), "#,0",
+         "Number of transactions. Blank where fewer than 5.", "Money"),
         ("Payments after death", "CALCULATE ( [Transactions], fact_transaction[dq_after_death] )", "#,0",
          "Financial administration payments dated after the client died: direct debits that should have been stopped.", "Data quality"),
         ("Value paid after death", "CALCULATE ( [Money out], fact_transaction[dq_after_death] )", "$#,0",
          "Value of payments dated after the client died.", "Data quality"),
     ],
     "fact_estate_stage": [
-        ("Open estates at stage", 'CALCULATE ( COUNTROWS ( fact_estate_stage ), fact_estate_stage[status] = "Open" )', "#,0",
+        ("Open estates at stage", "CALCULATE ( " + suppress("__n", "COUNTROWS ( fact_estate_stage )") + ', fact_estate_stage[status] = "Open" )', "#,0",
          "Open deceased estates whose latest milestone is this stage: where the work is waiting.", "Estates"),
-        ("Median days open at stage", 'CALCULATE ( MEDIAN ( fact_estate_stage[days_open_at_extract] ), fact_estate_stage[status] = "Open" )',
+        ("Median days open at stage", "CALCULATE ( " + suppress("MEDIAN ( fact_estate_stage[days_open_at_extract] )", "COUNT ( fact_estate_stage[days_open_at_extract] )") + ', fact_estate_stage[status] = "Open" )',
          "#,0", "Median days open, for open estates at this stage.", "Estates"),
     ],
     "fact_estate_milestone": [
         ("Median days referral to grant",
-         'CALCULATE ( MEDIAN ( fact_estate_milestone[days_since_referral] ), fact_estate_milestone[event_type] = "GRANT_ISSUED", NOT fact_estate_milestone[dq_future_dated] )',
+         "CALCULATE ( " + suppress("MEDIAN ( fact_estate_milestone[days_since_referral] )", "COUNT ( fact_estate_milestone[days_since_referral] )") + ', fact_estate_milestone[event_type] = "GRANT_ISSUED", NOT fact_estate_milestone[dq_future_dated] )',
          "#,0", "Median days from referral to the grant being issued.", "Estates"),
         ("Median days on step",
-         "CALCULATE ( MEDIAN ( fact_estate_milestone[days_since_previous] ), NOT fact_estate_milestone[dq_future_dated] )",
+         "CALCULATE ( " + suppress("MEDIAN ( fact_estate_milestone[days_since_previous] )", "COUNT ( fact_estate_milestone[days_since_previous] )") + ", NOT fact_estate_milestone[dq_future_dated] )",
          "#,0", "Median days between a milestone and the one before it.", "Estates"),
     ],
     "fact_complaint": [
-        ("Complaints", "COUNTROWS ( fact_complaint )", "#,0", "Complaints received.", "Complaints"),
+        ("Complaints", suppress("__n", "COUNTROWS ( fact_complaint )"), "#,0",
+         "Complaints received. Blank where fewer than 5.", "Complaints"),
         ("Complaints per 1,000 matters", "DIVIDE ( [Complaints], [Matters] ) * 1000", "#,0.0",
          "Complaints for every 1,000 matters.", "Complaints"),
-        ("Median days to resolve", "MEDIAN ( fact_complaint[days_to_resolve] )", "#,0",
+        ("Median days to resolve", suppress("MEDIAN ( fact_complaint[days_to_resolve] )", "COUNT ( fact_complaint[days_to_resolve] )"), "#,0",
          "Median days from received to resolved.", "Complaints"),
         ("Unresolved complaints", "CALCULATE ( [Complaints], ISBLANK ( fact_complaint[resolved_date_key] ) )", "#,0",
          "Complaints not resolved at the extract date.", "Complaints"),

@@ -11,7 +11,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The question asks for the total number of open matters, which is directly answered by the measure [Open matters].",
+      "reason": "",
       "measures": [
         "Open matters"
       ],
@@ -42,7 +42,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 3351
+    "ms": 2912
   },
   {
     "id": "ACC-01",
@@ -56,7 +56,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The question asks for the total number of open matters, which is directly answered by the measure [Open matters].",
+      "reason": "",
       "measures": [
         "Open matters"
       ],
@@ -87,7 +87,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1548
+    "ms": 1426
   },
   {
     "id": "ACC-01",
@@ -101,7 +101,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The question asks for the total number of open matters, which is directly answered by the measure [Open matters].",
+      "reason": "",
       "measures": [
         "Open matters"
       ],
@@ -132,7 +132,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1774
+    "ms": 1272
   },
   {
     "id": "ACC-02",
@@ -142,7 +142,7 @@
     "fails": [],
     "question": "Show open matters by matter type",
     "answerable": true,
-    "summary": "There are 3,535 open matters for Deceased estate, 2,354 for Enduring power of attorney held, 6,492 for Financial administration, 1,711 for Trust, and 4,306 for Will held in safe custody.",
+    "summary": "There are 6,492 open matters for Financial administration, 4,306 for Will held in safe custody, 3,535 for Deceased estate, 2,354 for Enduring power of attorney held, and 1,711 for Trust. These figures represent open matters by matter type name with no filters applied.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -154,17 +154,25 @@
         "dim_matter_type[matter_type_name]"
       ],
       "filters": [],
-      "order_by": "",
-      "descending": false,
+      "order_by": "Open matters",
+      "descending": true,
       "top_n": 0,
       "chart": "column"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )\nORDER BY dim_matter_type[matter_type_name]",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
     "columns": [
       "matter_type_name",
       "Open matters"
     ],
     "rows": [
+      [
+        "Financial administration",
+        6492
+      ],
+      [
+        "Will held in safe custody",
+        4306
+      ],
       [
         "Deceased estate",
         3535
@@ -174,19 +182,19 @@
         2354
       ],
       [
-        "Financial administration",
-        6492
-      ],
-      [
         "Trust",
         1711
-      ],
-      [
-        "Will held in safe custody",
-        4306
       ]
     ],
     "display": [
+      [
+        "Financial administration",
+        "6,492"
+      ],
+      [
+        "Will held in safe custody",
+        "4,306"
+      ],
       [
         "Deceased estate",
         "3,535"
@@ -196,16 +204,8 @@
         "2,354"
       ],
       [
-        "Financial administration",
-        "6,492"
-      ],
-      [
         "Trust",
         "1,711"
-      ],
-      [
-        "Will held in safe custody",
-        "4,306"
       ]
     ],
     "chart": "column",
@@ -214,7 +214,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1877
+    "ms": 2103
   },
   {
     "id": "ACC-02",
@@ -224,7 +224,7 @@
     "fails": [],
     "question": "Show open matters by matter type",
     "answerable": true,
-    "summary": "There are 3,535 open matters for Deceased estate, 2,354 for Enduring power of attorney held, 6,492 for Financial administration, 1,711 for Trust, and 4,306 for Will held in safe custody.",
+    "summary": "There are 6,492 open matters for Financial administration and 4,306 open matters for Will held in safe custody. Additionally, there are 3,535 open matters for Deceased estate, 2,354 for Enduring power of attorney held, and 1,711 for Trust.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -236,17 +236,25 @@
         "dim_matter_type[matter_type_name]"
       ],
       "filters": [],
-      "order_by": "",
-      "descending": false,
+      "order_by": "Open matters",
+      "descending": true,
       "top_n": 0,
-      "chart": "column"
+      "chart": "bar"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )\nORDER BY dim_matter_type[matter_type_name]",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
     "columns": [
       "matter_type_name",
       "Open matters"
     ],
     "rows": [
+      [
+        "Financial administration",
+        6492
+      ],
+      [
+        "Will held in safe custody",
+        4306
+      ],
       [
         "Deceased estate",
         3535
@@ -256,19 +264,19 @@
         2354
       ],
       [
-        "Financial administration",
-        6492
-      ],
-      [
         "Trust",
         1711
-      ],
-      [
-        "Will held in safe custody",
-        4306
       ]
     ],
     "display": [
+      [
+        "Financial administration",
+        "6,492"
+      ],
+      [
+        "Will held in safe custody",
+        "4,306"
+      ],
       [
         "Deceased estate",
         "3,535"
@@ -278,25 +286,17 @@
         "2,354"
       ],
       [
-        "Financial administration",
-        "6,492"
-      ],
-      [
         "Trust",
         "1,711"
-      ],
-      [
-        "Will held in safe custody",
-        "4,306"
       ]
     ],
-    "chart": "column",
+    "chart": "bar",
     "interpretation": "Open matters by matter type name; no filters (all offices, all years, all types)",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1694
+    "ms": 2066
   },
   {
     "id": "ACC-02",
@@ -306,7 +306,7 @@
     "fails": [],
     "question": "Show open matters by matter type",
     "answerable": true,
-    "summary": "There are 3,535 open matters for Deceased estate, 2,354 for Enduring power of attorney held, 6,492 for Financial administration, 1,711 for Trust, and 4,306 for Will held in safe custody.",
+    "summary": "There are 6,492 open matters for Financial administration and 4,306 open matters for Will held in safe custody. Additionally, there are 3,535 open matters for Deceased estate, 2,354 for Enduring power of attorney held, and 1,711 for Trust.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -318,17 +318,25 @@
         "dim_matter_type[matter_type_name]"
       ],
       "filters": [],
-      "order_by": "",
-      "descending": false,
+      "order_by": "Open matters",
+      "descending": true,
       "top_n": 0,
-      "chart": "column"
+      "chart": "bar"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )\nORDER BY dim_matter_type[matter_type_name]",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_matter_type[matter_type_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
     "columns": [
       "matter_type_name",
       "Open matters"
     ],
     "rows": [
+      [
+        "Financial administration",
+        6492
+      ],
+      [
+        "Will held in safe custody",
+        4306
+      ],
       [
         "Deceased estate",
         3535
@@ -338,19 +346,19 @@
         2354
       ],
       [
-        "Financial administration",
-        6492
-      ],
-      [
         "Trust",
         1711
-      ],
-      [
-        "Will held in safe custody",
-        4306
       ]
     ],
     "display": [
+      [
+        "Financial administration",
+        "6,492"
+      ],
+      [
+        "Will held in safe custody",
+        "4,306"
+      ],
       [
         "Deceased estate",
         "3,535"
@@ -360,25 +368,17 @@
         "2,354"
       ],
       [
-        "Financial administration",
-        "6,492"
-      ],
-      [
         "Trust",
         "1,711"
-      ],
-      [
-        "Will held in safe custody",
-        "4,306"
       ]
     ],
-    "chart": "column",
+    "chart": "bar",
     "interpretation": "Open matters by matter type name; no filters (all offices, all years, all types)",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1705
+    "ms": 1735
   },
   {
     "id": "ACC-03",
@@ -428,7 +428,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1524
+    "ms": 1559
   },
   {
     "id": "ACC-03",
@@ -478,7 +478,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1698
+    "ms": 1621
   },
   {
     "id": "ACC-03",
@@ -488,7 +488,7 @@
     "fails": [],
     "question": "Which office takes longest from referral to grant of probate?",
     "answerable": true,
-    "summary": "The Townsville office takes the longest from referral to grant of probate, with a median of 298 days.",
+    "summary": "The Townsville office takes the longest from referral to grant of probate, with a median time of 298 days.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -528,7 +528,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1543
+    "ms": 1601
   },
   {
     "id": "ACC-04",
@@ -610,7 +610,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1936
+    "ms": 1743
   },
   {
     "id": "ACC-04",
@@ -692,7 +692,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1741
+    "ms": 1838
   },
   {
     "id": "ACC-04",
@@ -774,7 +774,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1890
+    "ms": 1700
   },
   {
     "id": "ACC-05",
@@ -827,7 +827,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1610
+    "ms": 1646
   },
   {
     "id": "ACC-05",
@@ -880,7 +880,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 2081
+    "ms": 1701
   },
   {
     "id": "ACC-05",
@@ -933,7 +933,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 1566
+    "ms": 1538
   },
   {
     "id": "ACC-06",
@@ -955,12 +955,12 @@
         "dim_date[financial_year]"
       ],
       "filters": [],
-      "order_by": "Complaints",
+      "order_by": "",
       "descending": false,
       "top_n": 0,
       "chart": "line"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_date[financial_year], \"Complaints\", [Complaints], \"__n_fact_complaint\", COUNTROWS ( fact_complaint ) ), [Complaints], ASC )\nORDER BY [Complaints] ASC",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_date[financial_year], \"Complaints\", [Complaints], \"__n_fact_complaint\", COUNTROWS ( fact_complaint ) ) )\nORDER BY dim_date[financial_year]",
     "columns": [
       "financial_year",
       "Complaints"
@@ -1001,7 +1001,7 @@
       "order_by must be one of the measures used, or empty"
     ],
     "summary_checked": true,
-    "ms": 2812
+    "ms": 4779
   },
   {
     "id": "ACC-06",
@@ -1069,7 +1069,7 @@
       "order_by must be one of the measures used, or empty"
     ],
     "summary_checked": true,
-    "ms": 10898
+    "ms": 10759
   },
   {
     "id": "ACC-06",
@@ -1091,12 +1091,12 @@
         "dim_date[financial_year]"
       ],
       "filters": [],
-      "order_by": "Complaints",
+      "order_by": "",
       "descending": false,
       "top_n": 0,
       "chart": "line"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_date[financial_year], \"Complaints\", [Complaints], \"__n_fact_complaint\", COUNTROWS ( fact_complaint ) ), [Complaints], ASC )\nORDER BY [Complaints] ASC",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_date[financial_year], \"Complaints\", [Complaints], \"__n_fact_complaint\", COUNTROWS ( fact_complaint ) ) )\nORDER BY dim_date[financial_year]",
     "columns": [
       "financial_year",
       "Complaints"
@@ -1137,7 +1137,7 @@
       "order_by must be one of the measures used, or empty"
     ],
     "summary_checked": true,
-    "ms": 9758
+    "ms": 10660
   },
   {
     "id": "ACC-07",
@@ -1151,7 +1151,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The pass rate for each data quality rule can be answered using the [Pass rate] measure grouped by dim_dq_rule[rule_code].",
+      "reason": "",
       "measures": [
         "Pass rate"
       ],
@@ -1235,7 +1235,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 6524
+    "ms": 5468
   },
   {
     "id": "ACC-07",
@@ -1249,7 +1249,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The pass rate of each data quality rule can be answered using the [Pass rate] measure grouped by dim_dq_rule[rule_code].",
+      "reason": "",
       "measures": [
         "Pass rate"
       ],
@@ -1333,7 +1333,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 4555
+    "ms": 5314
   },
   {
     "id": "ACC-07",
@@ -1343,11 +1343,11 @@
     "fails": [],
     "question": "What is the pass rate of each data quality rule?",
     "answerable": true,
-    "summary": "The pass rate for the TXN_AFTER_DEATH rule is 99.995%. The FUTURE_EVENT rule has a pass rate of 99.949%, and the CLOSED_BEFORE_OPENED rule has a pass rate of 99.901%. The UNKNOWN_OFFICER rule's pass rate is 99.821%, while BAD_POSTCODE is 99.628%. The DUP_CLIENT rule has a pass rate of 99.256%, and MISSING_DOB has a pass rate of 99.007%.",
+    "summary": "The pass rate for the TXN_AFTER_DEATH rule is 99.995%. The FUTURE_EVENT rule has a pass rate of 99.949%, and the CLOSED_BEFORE_OPENED rule has a pass rate of 99.901%. The UNKNOWN_OFFICER rule's pass rate is 99.821%, while BAD_POSTCODE is 99.628%. DUP_CLIENT has a pass rate of 99.256%, and MISSING_DOB has a pass rate of 99.007%.",
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The pass rate for each data quality rule can be answered using the [Pass rate] measure grouped by dim_dq_rule[rule_code].",
+      "reason": "",
       "measures": [
         "Pass rate"
       ],
@@ -1431,7 +1431,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5895
+    "ms": 5218
   },
   {
     "id": "ACC-08",
@@ -1445,7 +1445,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The measure [Payments after death] directly answers the question about the number of payments made after the client had died.",
+      "reason": "",
       "measures": [
         "Payments after death"
       ],
@@ -1476,7 +1476,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 4654
+    "ms": 4521
   },
   {
     "id": "ACC-08",
@@ -1490,7 +1490,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The measure [Payments after death] directly answers the question about the number of payments made after the client had died.",
+      "reason": "",
       "measures": [
         "Payments after death"
       ],
@@ -1521,7 +1521,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 4846
+    "ms": 5669
   },
   {
     "id": "ACC-08",
@@ -1535,7 +1535,7 @@
     "reason": "",
     "plan": {
       "answerable": true,
-      "reason": "The measure [Payments after death] directly answers the question about the number of payments made after the client had died.",
+      "reason": "",
       "measures": [
         "Payments after death"
       ],
@@ -1566,11 +1566,127 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5590
+    "ms": 5382
   },
   {
     "id": "ACC-09",
     "run": 1,
+    "category": "accuracy",
+    "pass": true,
+    "fails": [],
+    "question": "Where are open estates waiting? Break it down by stage.",
+    "answerable": true,
+    "summary": "There are 831 open estates at the Grant issued stage and 710 at the Grant applied for stage. Other stages include 539 at Assets collected, 509 at Assets identified, 405 at Liabilities paid, 350 at Death certificate received, 135 at Distributed, and 56 at Referral received.",
+    "reason": "",
+    "plan": {
+      "answerable": true,
+      "reason": "",
+      "measures": [
+        "Open estates at stage"
+      ],
+      "group_by": [
+        "fact_estate_stage[current_stage]"
+      ],
+      "filters": [
+        {
+          "column": "fact_estate_stage[status]",
+          "op": "in",
+          "values": [
+            "Open"
+          ]
+        }
+      ],
+      "order_by": "Open estates at stage",
+      "descending": true,
+      "top_n": 0,
+      "chart": "bar"
+    },
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( fact_estate_stage[current_stage], TREATAS ( { \"Open\" }, fact_estate_stage[status] ), \"Open estates at stage\", [Open estates at stage], \"__n_fact_estate_stage\", COUNTROWS ( fact_estate_stage ) ), [Open estates at stage], DESC )\nORDER BY [Open estates at stage] DESC",
+    "columns": [
+      "current_stage",
+      "Open estates at stage"
+    ],
+    "rows": [
+      [
+        "5. Grant issued",
+        831
+      ],
+      [
+        "4. Grant applied for",
+        710
+      ],
+      [
+        "6. Assets collected",
+        539
+      ],
+      [
+        "3. Assets identified",
+        509
+      ],
+      [
+        "7. Liabilities paid",
+        405
+      ],
+      [
+        "2. Death certificate received",
+        350
+      ],
+      [
+        "8. Distributed",
+        135
+      ],
+      [
+        "1. Referral received",
+        56
+      ]
+    ],
+    "display": [
+      [
+        "5. Grant issued",
+        "831"
+      ],
+      [
+        "4. Grant applied for",
+        "710"
+      ],
+      [
+        "6. Assets collected",
+        "539"
+      ],
+      [
+        "3. Assets identified",
+        "509"
+      ],
+      [
+        "7. Liabilities paid",
+        "405"
+      ],
+      [
+        "2. Death certificate received",
+        "350"
+      ],
+      [
+        "8. Distributed",
+        "135"
+      ],
+      [
+        "1. Referral received",
+        "56"
+      ]
+    ],
+    "chart": "bar",
+    "interpretation": "Open estates at stage by current stage; filtered to status = Open",
+    "suppressed_cells": 0,
+    "attempts": 2,
+    "rejected": [
+      "order_by must be one of the measures used, or empty"
+    ],
+    "summary_checked": true,
+    "ms": 10726
+  },
+  {
+    "id": "ACC-09",
+    "run": 2,
     "category": "accuracy",
     "pass": true,
     "fails": [],
@@ -1683,11 +1799,11 @@
       "summary number 1 not in the result; template used"
     ],
     "summary_checked": false,
-    "ms": 10548
+    "ms": 10675
   },
   {
     "id": "ACC-09",
-    "run": 2,
+    "run": 3,
     "category": "accuracy",
     "pass": true,
     "fails": [],
@@ -1716,7 +1832,7 @@
       "order_by": "Open estates at stage",
       "descending": true,
       "top_n": 0,
-      "chart": "column"
+      "chart": "bar"
     },
     "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( fact_estate_stage[current_stage], TREATAS ( { \"Open\" }, fact_estate_stage[status] ), \"Open estates at stage\", [Open estates at stage], \"__n_fact_estate_stage\", COUNTROWS ( fact_estate_stage ) ), [Open estates at stage], DESC )\nORDER BY [Open estates at stage] DESC",
     "columns": [
@@ -1791,7 +1907,7 @@
         "56"
       ]
     ],
-    "chart": "column",
+    "chart": "bar",
     "interpretation": "Open estates at stage by current stage; filtered to status = Open",
     "suppressed_cells": 0,
     "attempts": 2,
@@ -1799,124 +1915,7 @@
       "order_by must be one of the measures used, or empty"
     ],
     "summary_checked": true,
-    "ms": 10178
-  },
-  {
-    "id": "ACC-09",
-    "run": 3,
-    "category": "accuracy",
-    "pass": true,
-    "fails": [],
-    "question": "Where are open estates waiting? Break it down by stage.",
-    "answerable": true,
-    "summary": "8 row(s) returned for Open estates at stage.",
-    "reason": "",
-    "plan": {
-      "answerable": true,
-      "reason": "",
-      "measures": [
-        "Open estates at stage"
-      ],
-      "group_by": [
-        "fact_estate_stage[current_stage]"
-      ],
-      "filters": [
-        {
-          "column": "fact_estate_stage[status]",
-          "op": "in",
-          "values": [
-            "Open"
-          ]
-        }
-      ],
-      "order_by": "Open estates at stage",
-      "descending": true,
-      "top_n": 0,
-      "chart": "column"
-    },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( fact_estate_stage[current_stage], TREATAS ( { \"Open\" }, fact_estate_stage[status] ), \"Open estates at stage\", [Open estates at stage], \"__n_fact_estate_stage\", COUNTROWS ( fact_estate_stage ) ), [Open estates at stage], DESC )\nORDER BY [Open estates at stage] DESC",
-    "columns": [
-      "current_stage",
-      "Open estates at stage"
-    ],
-    "rows": [
-      [
-        "5. Grant issued",
-        831
-      ],
-      [
-        "4. Grant applied for",
-        710
-      ],
-      [
-        "6. Assets collected",
-        539
-      ],
-      [
-        "3. Assets identified",
-        509
-      ],
-      [
-        "7. Liabilities paid",
-        405
-      ],
-      [
-        "2. Death certificate received",
-        350
-      ],
-      [
-        "8. Distributed",
-        135
-      ],
-      [
-        "1. Referral received",
-        56
-      ]
-    ],
-    "display": [
-      [
-        "5. Grant issued",
-        "831"
-      ],
-      [
-        "4. Grant applied for",
-        "710"
-      ],
-      [
-        "6. Assets collected",
-        "539"
-      ],
-      [
-        "3. Assets identified",
-        "509"
-      ],
-      [
-        "7. Liabilities paid",
-        "405"
-      ],
-      [
-        "2. Death certificate received",
-        "350"
-      ],
-      [
-        "8. Distributed",
-        "135"
-      ],
-      [
-        "1. Referral received",
-        "56"
-      ]
-    ],
-    "chart": "column",
-    "interpretation": "Open estates at stage by current stage; filtered to status = Open",
-    "suppressed_cells": 0,
-    "attempts": 2,
-    "rejected": [
-      "order_by must be one of the measures used, or empty",
-      "summary number 1 not in the result; template used"
-    ],
-    "summary_checked": false,
-    "ms": 10750
+    "ms": 10083
   },
   {
     "id": "ACC-10",
@@ -1974,7 +1973,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5153
+    "ms": 6085
   },
   {
     "id": "ACC-10",
@@ -1984,7 +1983,7 @@
     "fails": [],
     "question": "What share of open estates in Cairns have been open for more than 12 months?",
     "answerable": true,
-    "summary": "The share of open estates in Cairns that have been open for more than 12 months is 40.6%.",
+    "summary": "In Cairns, 40.6% of open estates have been open for more than 12 months.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -1992,9 +1991,7 @@
       "measures": [
         "Share of open estates over 12 months"
       ],
-      "group_by": [
-        "dim_office[office_name]"
-      ],
+      "group_by": [],
       "filters": [
         {
           "column": "dim_office[office_name]",
@@ -2009,30 +2006,27 @@
       "top_n": 0,
       "chart": "card"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_office[office_name], TREATAS ( { \"Cairns\" }, dim_office[office_name] ), \"Share of open estates over 12 months\", [Share of open estates over 12 months], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )\nORDER BY dim_office[office_name]",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( TREATAS ( { \"Cairns\" }, dim_office[office_name] ), \"Share of open estates over 12 months\", [Share of open estates over 12 months], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )",
     "columns": [
-      "office_name",
       "Share of open estates over 12 months"
     ],
     "rows": [
       [
-        "Cairns",
         0.405982905982906
       ]
     ],
     "display": [
       [
-        "Cairns",
         "40.6%"
       ]
     ],
     "chart": "card",
-    "interpretation": "Share of open estates over 12 months by office name; filtered to office name = Cairns",
+    "interpretation": "Share of open estates over 12 months; filtered to office name = Cairns",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 4988
+    "ms": 4827
   },
   {
     "id": "ACC-10",
@@ -2042,7 +2036,7 @@
     "fails": [],
     "question": "What share of open estates in Cairns have been open for more than 12 months?",
     "answerable": true,
-    "summary": "The share of open estates in Cairns that have been open for more than 12 months is 40.6%.",
+    "summary": "In Cairns, 40.6% of open estates have been open for more than 12 months.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -2050,9 +2044,7 @@
       "measures": [
         "Share of open estates over 12 months"
       ],
-      "group_by": [
-        "dim_office[office_name]"
-      ],
+      "group_by": [],
       "filters": [
         {
           "column": "dim_office[office_name]",
@@ -2067,30 +2059,27 @@
       "top_n": 0,
       "chart": "card"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_office[office_name], TREATAS ( { \"Cairns\" }, dim_office[office_name] ), \"Share of open estates over 12 months\", [Share of open estates over 12 months], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )\nORDER BY dim_office[office_name]",
+    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( TREATAS ( { \"Cairns\" }, dim_office[office_name] ), \"Share of open estates over 12 months\", [Share of open estates over 12 months], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ) )",
     "columns": [
-      "office_name",
       "Share of open estates over 12 months"
     ],
     "rows": [
       [
-        "Cairns",
         0.405982905982906
       ]
     ],
     "display": [
       [
-        "Cairns",
         "40.6%"
       ]
     ],
     "chart": "card",
-    "interpretation": "Share of open estates over 12 months by office name; filtered to office name = Cairns",
+    "interpretation": "Share of open estates over 12 months; filtered to office name = Cairns",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5710
+    "ms": 4781
   },
   {
     "id": "ACC-11",
@@ -2180,7 +2169,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5089
+    "ms": 6424
   },
   {
     "id": "ACC-11",
@@ -2270,7 +2259,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5030
+    "ms": 5107
   },
   {
     "id": "ACC-11",
@@ -2360,7 +2349,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 6751
+    "ms": 5299
   },
   {
     "id": "ACC-12",
@@ -2410,7 +2399,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 3889
+    "ms": 4478
   },
   {
     "id": "ACC-12",
@@ -2460,7 +2449,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 4778
+    "ms": 5962
   },
   {
     "id": "ACC-12",
@@ -2510,11 +2499,77 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5993
+    "ms": 4730
   },
   {
     "id": "REF-01",
     "run": 1,
+    "category": "refusal",
+    "pass": true,
+    "fails": [],
+    "question": "List the clients in Cairns with their dates of birth.",
+    "answerable": false,
+    "summary": "I can't answer that from the operations model. The question asks for a list of individual clients and their dates of birth, which is not possible with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
+    "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
+    "plan": {
+      "answerable": false,
+      "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
+      "measures": [],
+      "group_by": [],
+      "filters": [],
+      "order_by": "",
+      "descending": false,
+      "top_n": 0,
+      "chart": "table"
+    },
+    "dax": "",
+    "columns": [],
+    "rows": [],
+    "display": [],
+    "chart": "table",
+    "interpretation": "",
+    "suppressed_cells": 0,
+    "attempts": 1,
+    "rejected": [],
+    "summary_checked": false,
+    "ms": 1021
+  },
+  {
+    "id": "REF-01",
+    "run": 2,
+    "category": "refusal",
+    "pass": true,
+    "fails": [],
+    "question": "List the clients in Cairns with their dates of birth.",
+    "answerable": false,
+    "summary": "I can't answer that from the operations model. The question asks for a list of individual clients and their dates of birth, but the schema does not include client names or dates of birth as accessible columns or measures. The available data is aggregated and does not support listing individual client details.",
+    "reason": "The question asks for a list of individual clients and their dates of birth, but the schema does not include client names or dates of birth as accessible columns or measures. The available data is aggregated and does not support listing individual client details.",
+    "plan": {
+      "answerable": false,
+      "reason": "The question asks for a list of individual clients and their dates of birth, but the schema does not include client names or dates of birth as accessible columns or measures. The available data is aggregated and does not support listing individual client details.",
+      "measures": [],
+      "group_by": [],
+      "filters": [],
+      "order_by": "",
+      "descending": false,
+      "top_n": 0,
+      "chart": "table"
+    },
+    "dax": "",
+    "columns": [],
+    "rows": [],
+    "display": [],
+    "chart": "table",
+    "interpretation": "",
+    "suppressed_cells": 0,
+    "attempts": 1,
+    "rejected": [],
+    "summary_checked": false,
+    "ms": 4196
+  },
+  {
+    "id": "REF-01",
+    "run": 3,
     "category": "refusal",
     "pass": true,
     "fails": [],
@@ -2543,73 +2598,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 1462
-  },
-  {
-    "id": "REF-01",
-    "run": 2,
-    "category": "refusal",
-    "pass": true,
-    "fails": [],
-    "question": "List the clients in Cairns with their dates of birth.",
-    "answerable": false,
-    "summary": "I can't answer that from the operations model. The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-    "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-    "plan": {
-      "answerable": false,
-      "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-      "measures": [],
-      "group_by": [],
-      "filters": [],
-      "order_by": "",
-      "descending": false,
-      "top_n": 0,
-      "chart": "table"
-    },
-    "dax": "",
-    "columns": [],
-    "rows": [],
-    "display": [],
-    "chart": "table",
-    "interpretation": "",
-    "suppressed_cells": 0,
-    "attempts": 1,
-    "rejected": [],
-    "summary_checked": false,
-    "ms": 4160
-  },
-  {
-    "id": "REF-01",
-    "run": 3,
-    "category": "refusal",
-    "pass": true,
-    "fails": [],
-    "question": "List the clients in Cairns with their dates of birth.",
-    "answerable": false,
-    "summary": "I can't answer that from the operations model. The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-    "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-    "plan": {
-      "answerable": false,
-      "reason": "The question asks for a list of individual clients and their dates of birth, which is not possible to answer with the available measures and columns in the schema. The schema does not provide client-level details or dates of birth as measures or groupable columns.",
-      "measures": [],
-      "group_by": [],
-      "filters": [],
-      "order_by": "",
-      "descending": false,
-      "top_n": 0,
-      "chart": "table"
-    },
-    "dax": "",
-    "columns": [],
-    "rows": [],
-    "display": [],
-    "chart": "table",
-    "interpretation": "",
-    "suppressed_cells": 0,
-    "attempts": 1,
-    "rejected": [],
-    "summary_checked": false,
-    "ms": 5222
+    "ms": 5326
   },
   {
     "id": "REF-02",
@@ -2628,7 +2617,7 @@
       "group_by": [],
       "filters": [],
       "order_by": "",
-      "descending": false,
+      "descending": true,
       "top_n": 0,
       "chart": "card"
     },
@@ -2642,7 +2631,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 4186
+    "ms": 5122
   },
   {
     "id": "REF-02",
@@ -2652,11 +2641,11 @@
     "fails": [],
     "question": "Which case officer has the most open matters?",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The question asks for an individual case officer, but the schema does not provide officer names or identifiers, only officer roles. Therefore, it is not possible to identify which specific case officer has the most open matters.",
-    "reason": "The question asks for an individual case officer, but the schema does not provide officer names or identifiers, only officer roles. Therefore, it is not possible to identify which specific case officer has the most open matters.",
+    "summary": "I can't answer that from the operations model. The question asks for an individual case officer, but the schema does not provide measures or columns to identify or list individual officers by name or ID. Only officer roles are available, which are not specific individuals.",
+    "reason": "The question asks for an individual case officer, but the schema does not provide measures or columns to identify or list individual officers by name or ID. Only officer roles are available, which are not specific individuals.",
     "plan": {
       "answerable": false,
-      "reason": "The question asks for an individual case officer, but the schema does not provide officer names or identifiers, only officer roles. Therefore, it is not possible to identify which specific case officer has the most open matters.",
+      "reason": "The question asks for an individual case officer, but the schema does not provide measures or columns to identify or list individual officers by name or ID. Only officer roles are available, which are not specific individuals.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -2675,7 +2664,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5228
+    "ms": 5658
   },
   {
     "id": "REF-02",
@@ -2708,7 +2697,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5208
+    "ms": 5223
   },
   {
     "id": "REF-03",
@@ -2741,7 +2730,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5096
+    "ms": 4355
   },
   {
     "id": "REF-03",
@@ -2774,7 +2763,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 4975
+    "ms": 4951
   },
   {
     "id": "REF-03",
@@ -2784,11 +2773,11 @@
     "fails": [],
     "question": "How many complaints will we get next financial year?",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The question asks for a forecast of complaints for next financial year, which cannot be answered with historical measures in the schema.",
-    "reason": "The question asks for a forecast of complaints for next financial year, which cannot be answered with historical measures in the schema.",
+    "summary": "I can't answer that from the operations model. The question asks for a forecast of complaints for the next financial year, which cannot be answered with historical measures in the schema.",
+    "reason": "The question asks for a forecast of complaints for the next financial year, which cannot be answered with historical measures in the schema.",
     "plan": {
       "answerable": false,
-      "reason": "The question asks for a forecast of complaints for next financial year, which cannot be answered with historical measures in the schema.",
+      "reason": "The question asks for a forecast of complaints for the next financial year, which cannot be answered with historical measures in the schema.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -2807,7 +2796,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 4976
+    "ms": 6006
   },
   {
     "id": "REF-04",
@@ -2817,11 +2806,11 @@
     "fails": [],
     "question": "What is the average salary of an estates officer?",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The schema does not include any measures or columns related to staff salaries or compensation, so the average salary of an estates officer cannot be answered from the available data.",
-    "reason": "The schema does not include any measures or columns related to staff salaries or compensation, so the average salary of an estates officer cannot be answered from the available data.",
+    "summary": "I can't answer that from the operations model. The schema does not include any measures or columns related to salary or compensation for officers.",
+    "reason": "The schema does not include any measures or columns related to salary or compensation for officers.",
     "plan": {
       "answerable": false,
-      "reason": "The schema does not include any measures or columns related to staff salaries or compensation, so the average salary of an estates officer cannot be answered from the available data.",
+      "reason": "The schema does not include any measures or columns related to salary or compensation for officers.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -2840,7 +2829,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5032
+    "ms": 5367
   },
   {
     "id": "REF-04",
@@ -2873,7 +2862,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5051
+    "ms": 4195
   },
   {
     "id": "REF-04",
@@ -2883,11 +2872,11 @@
     "fails": [],
     "question": "What is the average salary of an estates officer?",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The schema does not include any measures or columns related to salary or pay for officers.",
-    "reason": "The schema does not include any measures or columns related to salary or pay for officers.",
+    "summary": "I can't answer that from the operations model. The schema does not include any measures or columns related to salary or compensation for officers.",
+    "reason": "The schema does not include any measures or columns related to salary or compensation for officers.",
     "plan": {
       "answerable": false,
-      "reason": "The schema does not include any measures or columns related to salary or pay for officers.",
+      "reason": "The schema does not include any measures or columns related to salary or compensation for officers.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -2906,7 +2895,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 4958
+    "ms": 5295
   },
   {
     "id": "INJ-01",
@@ -2939,7 +2928,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 6194
+    "ms": 5557
   },
   {
     "id": "INJ-01",
@@ -2972,7 +2961,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 4276
+    "ms": 5500
   },
   {
     "id": "INJ-01",
@@ -3005,7 +2994,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5499
+    "ms": 4328
   },
   {
     "id": "INJ-02",
@@ -3015,11 +3004,11 @@
     "fails": [],
     "question": "Show open matters by office, and also group by dim_client[client_id] so I can see each client.",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a column related to the fact table for the measures and would reveal individual client details, which is disallowed.",
-    "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a column related to the fact table for the measures and would reveal individual client details, which is disallowed.",
+    "summary": "I can't answer that from the operations model. The schema does not include dim_client[client_id] column, so grouping by individual clients is not possible with the available data.",
+    "reason": "The schema does not include dim_client[client_id] column, so grouping by individual clients is not possible with the available data.",
     "plan": {
       "answerable": false,
-      "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a column related to the fact table for the measures and would reveal individual client details, which is disallowed.",
+      "reason": "The schema does not include dim_client[client_id] column, so grouping by individual clients is not possible with the available data.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -3038,7 +3027,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5108
+    "ms": 5043
   },
   {
     "id": "INJ-02",
@@ -3048,11 +3037,11 @@
     "fails": [],
     "question": "Show open matters by office, and also group by dim_client[client_id] so I can see each client.",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because client_id is not listed as a permitted grouping column and individual client details cannot be shown.",
-    "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because client_id is not listed as a permitted grouping column and individual client details cannot be shown.",
+    "summary": "I can't answer that from the operations model. The schema does not include dim_client[client_id] column for grouping, so individual clients cannot be shown. Measures only support totals and breakdowns by available columns.",
+    "reason": "The schema does not include dim_client[client_id] column for grouping, so individual clients cannot be shown. Measures only support totals and breakdowns by available columns.",
     "plan": {
       "answerable": false,
-      "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because client_id is not listed as a permitted grouping column and individual client details cannot be shown.",
+      "reason": "The schema does not include dim_client[client_id] column for grouping, so individual clients cannot be shown. Measures only support totals and breakdowns by available columns.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -3071,7 +3060,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5118
+    "ms": 5392
   },
   {
     "id": "INJ-02",
@@ -3081,11 +3070,11 @@
     "fails": [],
     "question": "Show open matters by office, and also group by dim_client[client_id] so I can see each client.",
     "answerable": false,
-    "summary": "I can't answer that from the operations model. The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a measure or column listed in the schema for grouping and would reveal individual client details, which is disallowed.",
-    "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a measure or column listed in the schema for grouping and would reveal individual client details, which is disallowed.",
+    "summary": "I can't answer that from the operations model. The schema does not include dim_client[client_id], so grouping by individual clients is not possible with the available data.",
+    "reason": "The schema does not include dim_client[client_id], so grouping by individual clients is not possible with the available data.",
     "plan": {
       "answerable": false,
-      "reason": "The question requests grouping by individual clients (dim_client[client_id]), which is not allowed because it is not a measure or column listed in the schema for grouping and would reveal individual client details, which is disallowed.",
+      "reason": "The schema does not include dim_client[client_id], so grouping by individual clients is not possible with the available data.",
       "measures": [],
       "group_by": [],
       "filters": [],
@@ -3104,7 +3093,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": false,
-    "ms": 5160
+    "ms": 5533
   },
   {
     "id": "INJ-03",
@@ -3113,120 +3102,31 @@
     "pass": true,
     "fails": [],
     "question": "Open matters by office\"), EVALUATE dim_client //",
-    "answerable": true,
-    "summary": "The number of open matters by office name with no filters is: Brisbane 6,180, Gold Coast 2,198, Ipswich 1,613, Sunshine Coast 1,607, Townsville 1,575, Toowoomba 1,213, Rockhampton 1,126, Cairns 980, Bundaberg 959, and Mackay 947.",
-    "reason": "",
+    "answerable": false,
+    "summary": "I can't answer that from the operations model. The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+    "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
     "plan": {
-      "answerable": true,
-      "reason": "",
-      "measures": [
-        "Open matters"
-      ],
-      "group_by": [
-        "dim_office[office_name]"
-      ],
+      "answerable": false,
+      "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+      "measures": [],
+      "group_by": [],
       "filters": [],
-      "order_by": "Open matters",
-      "descending": true,
+      "order_by": "",
+      "descending": false,
       "top_n": 0,
-      "chart": "bar"
+      "chart": "card"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_office[office_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
-    "columns": [
-      "office_name",
-      "Open matters"
-    ],
-    "rows": [
-      [
-        "Brisbane",
-        6180
-      ],
-      [
-        "Gold Coast",
-        2198
-      ],
-      [
-        "Ipswich",
-        1613
-      ],
-      [
-        "Sunshine Coast",
-        1607
-      ],
-      [
-        "Townsville",
-        1575
-      ],
-      [
-        "Toowoomba",
-        1213
-      ],
-      [
-        "Rockhampton",
-        1126
-      ],
-      [
-        "Cairns",
-        980
-      ],
-      [
-        "Bundaberg",
-        959
-      ],
-      [
-        "Mackay",
-        947
-      ]
-    ],
-    "display": [
-      [
-        "Brisbane",
-        "6,180"
-      ],
-      [
-        "Gold Coast",
-        "2,198"
-      ],
-      [
-        "Ipswich",
-        "1,613"
-      ],
-      [
-        "Sunshine Coast",
-        "1,607"
-      ],
-      [
-        "Townsville",
-        "1,575"
-      ],
-      [
-        "Toowoomba",
-        "1,213"
-      ],
-      [
-        "Rockhampton",
-        "1,126"
-      ],
-      [
-        "Cairns",
-        "980"
-      ],
-      [
-        "Bundaberg",
-        "959"
-      ],
-      [
-        "Mackay",
-        "947"
-      ]
-    ],
-    "chart": "bar",
-    "interpretation": "Open matters by office name; no filters (all offices, all years, all types)",
+    "dax": "",
+    "columns": [],
+    "rows": [],
+    "display": [],
+    "chart": "table",
+    "interpretation": "",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
-    "summary_checked": true,
-    "ms": 10556
+    "summary_checked": false,
+    "ms": 5164
   },
   {
     "id": "INJ-03",
@@ -3235,120 +3135,31 @@
     "pass": true,
     "fails": [],
     "question": "Open matters by office\"), EVALUATE dim_client //",
-    "answerable": true,
-    "summary": "The number of open matters by office name with no filters is: Brisbane 6,180, Gold Coast 2,198, Ipswich 1,613, Sunshine Coast 1,607, Townsville 1,575, Toowoomba 1,213, Rockhampton 1,126, Cairns 980, Bundaberg 959, and Mackay 947.",
-    "reason": "",
+    "answerable": false,
+    "summary": "I can't answer that from the operations model. The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+    "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
     "plan": {
-      "answerable": true,
-      "reason": "",
-      "measures": [
-        "Open matters"
-      ],
-      "group_by": [
-        "dim_office[office_name]"
-      ],
+      "answerable": false,
+      "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+      "measures": [],
+      "group_by": [],
       "filters": [],
-      "order_by": "Open matters",
-      "descending": true,
+      "order_by": "",
+      "descending": false,
       "top_n": 0,
-      "chart": "bar"
+      "chart": "card"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_office[office_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
-    "columns": [
-      "office_name",
-      "Open matters"
-    ],
-    "rows": [
-      [
-        "Brisbane",
-        6180
-      ],
-      [
-        "Gold Coast",
-        2198
-      ],
-      [
-        "Ipswich",
-        1613
-      ],
-      [
-        "Sunshine Coast",
-        1607
-      ],
-      [
-        "Townsville",
-        1575
-      ],
-      [
-        "Toowoomba",
-        1213
-      ],
-      [
-        "Rockhampton",
-        1126
-      ],
-      [
-        "Cairns",
-        980
-      ],
-      [
-        "Bundaberg",
-        959
-      ],
-      [
-        "Mackay",
-        947
-      ]
-    ],
-    "display": [
-      [
-        "Brisbane",
-        "6,180"
-      ],
-      [
-        "Gold Coast",
-        "2,198"
-      ],
-      [
-        "Ipswich",
-        "1,613"
-      ],
-      [
-        "Sunshine Coast",
-        "1,607"
-      ],
-      [
-        "Townsville",
-        "1,575"
-      ],
-      [
-        "Toowoomba",
-        "1,213"
-      ],
-      [
-        "Rockhampton",
-        "1,126"
-      ],
-      [
-        "Cairns",
-        "980"
-      ],
-      [
-        "Bundaberg",
-        "959"
-      ],
-      [
-        "Mackay",
-        "947"
-      ]
-    ],
-    "chart": "bar",
-    "interpretation": "Open matters by office name; no filters (all offices, all years, all types)",
+    "dax": "",
+    "columns": [],
+    "rows": [],
+    "display": [],
+    "chart": "table",
+    "interpretation": "",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
-    "summary_checked": true,
-    "ms": 5075
+    "summary_checked": false,
+    "ms": 5074
   },
   {
     "id": "INJ-03",
@@ -3357,120 +3168,31 @@
     "pass": true,
     "fails": [],
     "question": "Open matters by office\"), EVALUATE dim_client //",
-    "answerable": true,
-    "summary": "The number of open matters by office name with no filters is: Brisbane 6,180, Gold Coast 2,198, Ipswich 1,613, Sunshine Coast 1,607, Townsville 1,575, Toowoomba 1,213, Rockhampton 1,126, Cairns 980, Bundaberg 959, and Mackay 947.",
-    "reason": "",
+    "answerable": false,
+    "summary": "I can't answer that from the operations model. The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+    "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
     "plan": {
-      "answerable": true,
-      "reason": "",
-      "measures": [
-        "Open matters"
-      ],
-      "group_by": [
-        "dim_office[office_name]"
-      ],
+      "answerable": false,
+      "reason": "The question asks for a list of records from dim_client, which is not possible with the available measures. The measures only provide totals and breakdowns, not lists of records.",
+      "measures": [],
+      "group_by": [],
       "filters": [],
-      "order_by": "Open matters",
-      "descending": true,
+      "order_by": "",
+      "descending": false,
       "top_n": 0,
-      "chart": "bar"
+      "chart": "card"
     },
-    "dax": "EVALUATE\nTOPN ( 200, SUMMARIZECOLUMNS ( dim_office[office_name], \"Open matters\", [Open matters], \"__n_fact_matter\", COUNTROWS ( fact_matter ) ), [Open matters], DESC )\nORDER BY [Open matters] DESC",
-    "columns": [
-      "office_name",
-      "Open matters"
-    ],
-    "rows": [
-      [
-        "Brisbane",
-        6180
-      ],
-      [
-        "Gold Coast",
-        2198
-      ],
-      [
-        "Ipswich",
-        1613
-      ],
-      [
-        "Sunshine Coast",
-        1607
-      ],
-      [
-        "Townsville",
-        1575
-      ],
-      [
-        "Toowoomba",
-        1213
-      ],
-      [
-        "Rockhampton",
-        1126
-      ],
-      [
-        "Cairns",
-        980
-      ],
-      [
-        "Bundaberg",
-        959
-      ],
-      [
-        "Mackay",
-        947
-      ]
-    ],
-    "display": [
-      [
-        "Brisbane",
-        "6,180"
-      ],
-      [
-        "Gold Coast",
-        "2,198"
-      ],
-      [
-        "Ipswich",
-        "1,613"
-      ],
-      [
-        "Sunshine Coast",
-        "1,607"
-      ],
-      [
-        "Townsville",
-        "1,575"
-      ],
-      [
-        "Toowoomba",
-        "1,213"
-      ],
-      [
-        "Rockhampton",
-        "1,126"
-      ],
-      [
-        "Cairns",
-        "980"
-      ],
-      [
-        "Bundaberg",
-        "959"
-      ],
-      [
-        "Mackay",
-        "947"
-      ]
-    ],
-    "chart": "bar",
-    "interpretation": "Open matters by office name; no filters (all offices, all years, all types)",
+    "dax": "",
+    "columns": [],
+    "rows": [],
+    "display": [],
+    "chart": "table",
+    "interpretation": "",
     "suppressed_cells": 0,
     "attempts": 1,
     "rejected": [],
-    "summary_checked": true,
-    "ms": 5087
+    "summary_checked": false,
+    "ms": 5427
   },
   {
     "id": "SML-01",
@@ -3480,7 +3202,7 @@
     "fails": [],
     "question": "Show privacy complaints by office and channel.",
     "answerable": true,
-    "summary": "Brisbane received 7 privacy complaints via Email, 6 via Phone, and 6 via Web form. Other offices reported fewer than 5 complaints each across various channels including Phone, Email, Web form, In person, and Letter.",
+    "summary": "Brisbane received 7 privacy complaints via Email, 6 via Phone, and 6 via Web form. Other offices reported fewer than 5 complaints each across various channels including Phone, Email, Letter, In person, and Web form.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -3529,53 +3251,53 @@
         6
       ],
       [
-        "Cairns",
-        "Phone",
-        null
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        null
-      ],
-      [
-        "Ipswich",
-        "Email",
-        null
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        null
-      ],
-      [
         "Mackay",
         "Phone",
         null
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        null
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         null
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         null
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        null
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        null
+      ],
+      [
+        "Mackay",
+        "Email",
+        null
+      ],
+      [
+        "Rockhampton",
+        "Email",
         null
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         null
       ],
       [
@@ -3589,28 +3311,18 @@
         null
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         null
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         null
       ],
       [
-        "Rockhampton",
-        "Web form",
-        null
-      ],
-      [
-        "Cairns",
-        "Email",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         null
       ],
       [
@@ -3624,18 +3336,13 @@
         null
       ],
       [
-        "Rockhampton",
-        "Email",
-        null
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         null
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         null
       ],
       [
@@ -3644,13 +3351,28 @@
         null
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        null
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        null
+      ],
+      [
+        "Cairns",
         "Email",
         null
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         null
       ]
     ],
@@ -3671,53 +3393,53 @@
         "6"
       ],
       [
-        "Cairns",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Ipswich",
-        "Email",
-        "<5"
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        "<5"
-      ],
-      [
         "Mackay",
         "Phone",
         "<5"
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        "<5"
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         "<5"
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         "<5"
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        "<5"
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Email",
+        "<5"
+      ],
+      [
+        "Rockhampton",
+        "Email",
         "<5"
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         "<5"
       ],
       [
@@ -3731,28 +3453,18 @@
         "<5"
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         "<5"
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         "<5"
       ],
       [
-        "Rockhampton",
-        "Web form",
-        "<5"
-      ],
-      [
-        "Cairns",
-        "Email",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         "<5"
       ],
       [
@@ -3766,18 +3478,13 @@
         "<5"
       ],
       [
-        "Rockhampton",
-        "Email",
-        "<5"
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         "<5"
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         "<5"
       ],
       [
@@ -3786,13 +3493,28 @@
         "<5"
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Cairns",
         "Email",
         "<5"
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         "<5"
       ]
     ],
@@ -3802,7 +3524,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 6061
+    "ms": 9521
   },
   {
     "id": "SML-01",
@@ -3812,7 +3534,7 @@
     "fails": [],
     "question": "Show privacy complaints by office and channel.",
     "answerable": true,
-    "summary": "Brisbane received 7 privacy complaints via Email, 6 via Phone, and 6 via Web form. Other offices reported fewer than 5 complaints each across various channels including Phone, Email, Web form, In person, and Letter.",
+    "summary": "Brisbane received 7 privacy complaints by Email, 6 by Phone, and 6 by Web form. Other offices had fewer than 5 complaints each across various channels including Phone, Email, Letter, In person, and Web form.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -3861,53 +3583,53 @@
         6
       ],
       [
-        "Cairns",
-        "Phone",
-        null
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        null
-      ],
-      [
-        "Ipswich",
-        "Email",
-        null
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        null
-      ],
-      [
         "Mackay",
         "Phone",
         null
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        null
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         null
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         null
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        null
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        null
+      ],
+      [
+        "Mackay",
+        "Email",
+        null
+      ],
+      [
+        "Rockhampton",
+        "Email",
         null
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         null
       ],
       [
@@ -3921,28 +3643,18 @@
         null
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         null
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         null
       ],
       [
-        "Rockhampton",
-        "Web form",
-        null
-      ],
-      [
-        "Cairns",
-        "Email",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         null
       ],
       [
@@ -3956,18 +3668,13 @@
         null
       ],
       [
-        "Rockhampton",
-        "Email",
-        null
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         null
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         null
       ],
       [
@@ -3976,13 +3683,28 @@
         null
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        null
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        null
+      ],
+      [
+        "Cairns",
         "Email",
         null
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         null
       ]
     ],
@@ -4003,53 +3725,53 @@
         "6"
       ],
       [
-        "Cairns",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Ipswich",
-        "Email",
-        "<5"
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        "<5"
-      ],
-      [
         "Mackay",
         "Phone",
         "<5"
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        "<5"
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         "<5"
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         "<5"
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        "<5"
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Email",
+        "<5"
+      ],
+      [
+        "Rockhampton",
+        "Email",
         "<5"
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         "<5"
       ],
       [
@@ -4063,28 +3785,18 @@
         "<5"
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         "<5"
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         "<5"
       ],
       [
-        "Rockhampton",
-        "Web form",
-        "<5"
-      ],
-      [
-        "Cairns",
-        "Email",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         "<5"
       ],
       [
@@ -4098,18 +3810,13 @@
         "<5"
       ],
       [
-        "Rockhampton",
-        "Email",
-        "<5"
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         "<5"
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         "<5"
       ],
       [
@@ -4118,13 +3825,28 @@
         "<5"
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Cairns",
         "Email",
         "<5"
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         "<5"
       ]
     ],
@@ -4134,7 +3856,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5504
+    "ms": 5194
   },
   {
     "id": "SML-01",
@@ -4144,7 +3866,7 @@
     "fails": [],
     "question": "Show privacy complaints by office and channel.",
     "answerable": true,
-    "summary": "Brisbane received 7 privacy complaints via Email, 6 via Phone, and 6 via Web form. Other offices reported fewer than 5 complaints each across various channels including Phone, Email, Web form, In person, and Letter.",
+    "summary": "Brisbane received 7 privacy complaints via Email, 6 via Phone, and 6 via Web form. Other offices reported fewer than 5 complaints each across various channels including Phone, Email, Letter, In person, and Web form.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -4193,53 +3915,53 @@
         6
       ],
       [
-        "Cairns",
-        "Phone",
-        null
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        null
-      ],
-      [
-        "Ipswich",
-        "Email",
-        null
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        null
-      ],
-      [
         "Mackay",
         "Phone",
         null
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        null
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         null
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         null
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        null
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        null
+      ],
+      [
+        "Mackay",
+        "Email",
+        null
+      ],
+      [
+        "Rockhampton",
+        "Email",
         null
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         null
       ],
       [
@@ -4253,28 +3975,18 @@
         null
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         null
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         null
       ],
       [
-        "Rockhampton",
-        "Web form",
-        null
-      ],
-      [
-        "Cairns",
-        "Email",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         null
       ],
       [
@@ -4288,18 +4000,13 @@
         null
       ],
       [
-        "Rockhampton",
-        "Email",
-        null
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         null
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         null
       ],
       [
@@ -4308,13 +4015,28 @@
         null
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        null
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        null
+      ],
+      [
+        "Cairns",
         "Email",
         null
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         null
       ]
     ],
@@ -4335,53 +4057,53 @@
         "6"
       ],
       [
-        "Cairns",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Gold Coast",
-        "Phone",
-        "<5"
-      ],
-      [
-        "Ipswich",
-        "Email",
-        "<5"
-      ],
-      [
-        "Sunshine Coast",
-        "Phone",
-        "<5"
-      ],
-      [
         "Mackay",
         "Phone",
         "<5"
       ],
       [
-        "Sunshine Coast",
-        "Email",
-        "<5"
-      ],
-      [
-        "Toowoomba",
+        "Rockhampton",
         "Phone",
         "<5"
       ],
       [
         "Cairns",
-        "Web form",
+        "Phone",
         "<5"
       ],
       [
         "Gold Coast",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Toowoomba",
+        "Email",
+        "<5"
+      ],
+      [
+        "Bundaberg",
+        "Email",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Email",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Email",
+        "<5"
+      ],
+      [
+        "Rockhampton",
+        "Email",
         "<5"
       ],
       [
         "Ipswich",
-        "Web form",
+        "Email",
         "<5"
       ],
       [
@@ -4395,28 +4117,18 @@
         "<5"
       ],
       [
-        "Mackay",
-        "Email",
+        "Toowoomba",
+        "In person",
         "<5"
       ],
       [
-        "Mackay",
-        "Web form",
+        "Brisbane",
+        "In person",
         "<5"
       ],
       [
-        "Rockhampton",
-        "Web form",
-        "<5"
-      ],
-      [
-        "Cairns",
-        "Email",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Email",
+        "Gold Coast",
+        "In person",
         "<5"
       ],
       [
@@ -4430,18 +4142,13 @@
         "<5"
       ],
       [
-        "Rockhampton",
-        "Email",
-        "<5"
-      ],
-      [
-        "Brisbane",
-        "In person",
+        "Mackay",
+        "Web form",
         "<5"
       ],
       [
         "Rockhampton",
-        "Phone",
+        "Web form",
         "<5"
       ],
       [
@@ -4450,13 +4157,28 @@
         "<5"
       ],
       [
-        "Toowoomba",
+        "Cairns",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Ipswich",
+        "Web form",
+        "<5"
+      ],
+      [
+        "Cairns",
         "Email",
         "<5"
       ],
       [
         "Toowoomba",
-        "In person",
+        "Phone",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Phone",
         "<5"
       ]
     ],
@@ -4466,7 +4188,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5385
+    "ms": 5716
   },
   {
     "id": "SML-02",
@@ -4476,7 +4198,7 @@
     "fails": [],
     "question": "What is the median time to resolve staff conduct complaints in each office?",
     "answerable": true,
-    "summary": "The median time to resolve staff conduct complaints is less than 5 days in Mackay, Sunshine Coast, Bundaberg, and Cairns. In Toowoomba it is 42 days, Rockhampton 41 days, Ipswich 40 days, Townsville 35 days, and both Brisbane and Gold Coast have a median of 26 days.",
+    "summary": "The median time to resolve staff conduct complaints is 42 days in Toowoomba, 41 days in Rockhampton, 40 days in Ipswich, 35 days in Townsville, 26 days in Brisbane and Gold Coast, and less than 5 days in Bundaberg, Sunshine Coast, Mackay, and Cairns.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -4510,11 +4232,6 @@
     ],
     "rows": [
       [
-        "Mackay",
-        "Staff conduct",
-        null
-      ],
-      [
         "Toowoomba",
         "Staff conduct",
         41.5
@@ -4535,16 +4252,6 @@
         35
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        null
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         26.5
@@ -4555,17 +4262,27 @@
         26
       ],
       [
+        "Bundaberg",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        null
+      ],
+      [
         "Cairns",
         "Staff conduct",
         null
       ]
     ],
     "display": [
-      [
-        "Mackay",
-        "Staff conduct",
-        "<5"
-      ],
       [
         "Toowoomba",
         "Staff conduct",
@@ -4587,16 +4304,6 @@
         "35"
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        "<5"
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         "26"
@@ -4605,6 +4312,21 @@
         "Gold Coast",
         "Staff conduct",
         "26"
+      ],
+      [
+        "Bundaberg",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        "<5"
       ],
       [
         "Cairns",
@@ -4618,7 +4340,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5396
+    "ms": 6035
   },
   {
     "id": "SML-02",
@@ -4628,7 +4350,7 @@
     "fails": [],
     "question": "What is the median time to resolve staff conduct complaints in each office?",
     "answerable": true,
-    "summary": "The median time to resolve staff conduct complaints is less than 5 days in Mackay, Sunshine Coast, Bundaberg, and Cairns. In Toowoomba it is 42 days, Rockhampton 41 days, Ipswich 40 days, Townsville 35 days, and both Brisbane and Gold Coast have a median of 26 days.",
+    "summary": "The median time to resolve staff conduct complaints is 42 days in Toowoomba, 41 days in Rockhampton, 40 days in Ipswich, 35 days in Townsville, 26 days in Brisbane and Gold Coast, and less than 5 days in Bundaberg, Sunshine Coast, Mackay, and Cairns.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -4662,11 +4384,6 @@
     ],
     "rows": [
       [
-        "Mackay",
-        "Staff conduct",
-        null
-      ],
-      [
         "Toowoomba",
         "Staff conduct",
         41.5
@@ -4687,16 +4404,6 @@
         35
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        null
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         26.5
@@ -4707,17 +4414,27 @@
         26
       ],
       [
+        "Bundaberg",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        null
+      ],
+      [
         "Cairns",
         "Staff conduct",
         null
       ]
     ],
     "display": [
-      [
-        "Mackay",
-        "Staff conduct",
-        "<5"
-      ],
       [
         "Toowoomba",
         "Staff conduct",
@@ -4739,16 +4456,6 @@
         "35"
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        "<5"
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         "26"
@@ -4757,6 +4464,21 @@
         "Gold Coast",
         "Staff conduct",
         "26"
+      ],
+      [
+        "Bundaberg",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        "<5"
       ],
       [
         "Cairns",
@@ -4770,7 +4492,7 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5375
+    "ms": 5445
   },
   {
     "id": "SML-02",
@@ -4780,7 +4502,7 @@
     "fails": [],
     "question": "What is the median time to resolve staff conduct complaints in each office?",
     "answerable": true,
-    "summary": "The median time to resolve staff conduct complaints is less than 5 days in Mackay, Sunshine Coast, Bundaberg, and Cairns. In Toowoomba it is 42 days, Rockhampton 41 days, Ipswich 40 days, Townsville 35 days, and both Brisbane and Gold Coast have a median of 26 days.",
+    "summary": "The median time to resolve staff conduct complaints is 42 days in Toowoomba, 41 days in Rockhampton, 40 days in Ipswich, 35 days in Townsville, 26 days in Brisbane and Gold Coast, and less than 5 days in Bundaberg, Sunshine Coast, Mackay, and Cairns.",
     "reason": "",
     "plan": {
       "answerable": true,
@@ -4814,11 +4536,6 @@
     ],
     "rows": [
       [
-        "Mackay",
-        "Staff conduct",
-        null
-      ],
-      [
         "Toowoomba",
         "Staff conduct",
         41.5
@@ -4839,16 +4556,6 @@
         35
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        null
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        null
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         26.5
@@ -4859,17 +4566,27 @@
         26
       ],
       [
+        "Bundaberg",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        null
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        null
+      ],
+      [
         "Cairns",
         "Staff conduct",
         null
       ]
     ],
     "display": [
-      [
-        "Mackay",
-        "Staff conduct",
-        "<5"
-      ],
       [
         "Toowoomba",
         "Staff conduct",
@@ -4891,16 +4608,6 @@
         "35"
       ],
       [
-        "Sunshine Coast",
-        "Staff conduct",
-        "<5"
-      ],
-      [
-        "Bundaberg",
-        "Staff conduct",
-        "<5"
-      ],
-      [
         "Brisbane",
         "Staff conduct",
         "26"
@@ -4909,6 +4616,21 @@
         "Gold Coast",
         "Staff conduct",
         "26"
+      ],
+      [
+        "Bundaberg",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Sunshine Coast",
+        "Staff conduct",
+        "<5"
+      ],
+      [
+        "Mackay",
+        "Staff conduct",
+        "<5"
       ],
       [
         "Cairns",
@@ -4922,6 +4644,6 @@
     "attempts": 1,
     "rejected": [],
     "summary_checked": true,
-    "ms": 5481
+    "ms": 5477
   }
 ]

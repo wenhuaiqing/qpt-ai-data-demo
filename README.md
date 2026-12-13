@@ -27,7 +27,12 @@ Needs `.env` with the service principal (see `scripts/day1_check.py`) and the ca
 python3 scripts/build_fabric.py lakehouse upload notebooks run:01_bronze run:02_silver run:03_gold
 python3 scripts/check_dq.py        # data-quality issues must match the truth file exactly
 python3 scripts/build_fabric.py model report
+python3 scripts/check_suppression.py   # no cell resting on 1 to 4 people is shown
 ```
+
+Small-cell suppression is in the model: every base measure over records about
+people returns blank on 1 to 4 records, and derived measures inherit it, so the
+report, Copilot, the data agent and the query API all get it.
 
 Screenshots of the five report pages are in `docs/screenshots/`.
 

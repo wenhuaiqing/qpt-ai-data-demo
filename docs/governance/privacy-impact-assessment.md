@@ -27,7 +27,7 @@ components that process staff questions.
 | Risk | QPP | Control | Evidence |
 |---|---|---|---|
 | Personal details exposed through reports or AI answers | QPP 6 (use and disclosure), QPP 11 (security) | Not in gold or the model; ids not on the AI allowlist; answers aggregate only | `fabric/notebooks/03_gold.py`; `assistant/ask_data.py` GROUPABLE; refusal tests REF-01, INJ-01, INJ-02 |
-| Re-identification from small groups | QPP 6 | Groups under 5 records about people show "<5" (custom path) | SML-01, SML-02 |
+| Re-identification from small groups | QPP 6 | Base measures return blank on 1 to 4 records about people, in the model, so every consumer inherits it; the custom path also shows "<5" | `scripts/check_suppression.py`; SML-01, SML-02 on both paths |
 | TFN in a document reaches the index | QPP 11; TFN rules | Ingest checksum check, quarantine | `policies/library.py`; build check "no tax file number in the index" |
 | Sensitive procedure seen by staff without need | QPP 11 | Search filtered by role before retrieval | EXP-03, EXP-04 |
 | Staff type personal details into a question | QPP 11 | TFNs masked before the model and the log; guideline GUI-060 | `assistant/audit.py`, `mask_tfns` |

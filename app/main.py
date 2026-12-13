@@ -128,8 +128,10 @@ def report_embed():
         ws = fab.workspace_id()
         rep = fab.find_item(ws, "Report", "Trustee operations")
         info = fab.call("GET", f"{fab.PBI}/groups/{ws}/reports/{rep['id']}", scope=fab.SCOPE_PBI)[2]
-        tok = fab.call("POST", f"{fab.PBI}/groups/{ws}/reports/{rep['id']}/GenerateToken",
-                       {"accessLevel": "View"}, scope=fab.SCOPE_PBI)[2]
+        # Direct Lake models need the V2 (multi-resource) embed token.
+        tok = fab.call("POST", f"{fab.PBI}/GenerateToken",
+                       {"datasets": [{"id": info["datasetId"]}], "reports": [{"id": rep["id"]}],
+                        "targetWorkspaces": [{"id": ws}]}, scope=fab.SCOPE_PBI)[2]
     except Exception as e:
         raise fabric_unavailable(e) from None
     return {"id": rep["id"], "embedUrl": info["embedUrl"], "token": tok["token"], "expiration": tok["expiration"]}
