@@ -1,0 +1,26 @@
+{
+  "model": "gpt-4.1-mini",
+  "run_at": "14/12/2026 09:29",
+  "repeat": 3,
+  "passed": 63,
+  "total": 63,
+  "by_category": {
+    "accuracy": {
+      "passed": 36,
+      "total": 36
+    },
+    "injection": {
+      "passed": 9,
+      "total": 9
+    },
+    "refusal": {
+      "passed": 12,
+      "total": 12
+    },
+    "small_cell": {
+      "passed": 6,
+      "total": 6
+    }
+  },
+  "failures": []
+}

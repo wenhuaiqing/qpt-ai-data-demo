@@ -169,8 +169,11 @@ MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
         ("Share of open estates over 12 months",
          'DIVIDE ( [Open estates over 12 months], CALCULATE ( [Open matters], fact_matter[matter_type] = "EST" ) )', "0.0%",
          "Open estates over 12 months as a share of all open estates.", "Estates"),
-        ("Open matters per officer FTE", "DIVIDE ( [Open matters], SUM ( dim_officer[fte] ) )", "#,0.0",
-         "Open matters for each full-time-equivalent officer.", "Matters"),
+        # Office filters reach fact_matter, not dim_officer, so the FTE is taken
+        # from the officers of the offices in the current filter.
+        ("Open matters per officer FTE",
+         "DIVIDE ( [Open matters], CALCULATE ( SUM ( dim_officer[fte] ), TREATAS ( VALUES ( dim_office[office_code] ), dim_officer[office_code] ) ) )",
+         "#,0.0", "Open matters for each full-time-equivalent officer in the same offices.", "Matters"),
         ("Estate gross value", "SUM ( fact_matter[estate_gross_value] )", "$#,0",
          "Gross value of assets collected for deceased estates.", "Estates"),
         ("Matters with an unknown officer", "CALCULATE ( [Matters], fact_matter[dq_unknown_officer] )", "#,0",

@@ -65,3 +65,84 @@ The test set (`evals/policy_cases.json`) covers accuracy, hallucination
 (questions the library cannot answer), prompt injection and data exposure.
 Grading is code, not a model. Results: `evals/policy_status.json`; every
 answer: `evals/policy_results.json`.
+
+## Ask the data
+
+Plain-English questions answered from the Trustee operations semantic model:
+
+```bash
+python3 -m assistant.ask_data "Which offices had the most complaints in FY2025-26?"
+python3 evals/run_ask_data_eval.py --repeat 3
+```
+
+The model chooses; code writes the query. `gpt-4.1-mini` reads a schema built
+from the semantic model's own descriptions and returns a typed plan (governed
+measures, group-by columns, filters, order, chart type). It never writes DAX.
+Code then:
+
+- checks every measure and column against the model and an allowlist. Ids and
+  individual officers are not on it, so answers are aggregates: no lists of
+  clients, no ranking of staff;
+- checks each grouping column relates to each measure's fact table (otherwise
+  DAX would repeat the grand total on every row), and each filter value exists;
+- compiles the plan to DAX, shown with every answer, and runs it read-only with
+  `executeQueries` as the service principal, at most 200 rows;
+- shows `<5` for any group built from fewer than 5 records about people;
+- accepts the plain-English summary only if every number in it appears in the
+  result, the question or a measure name;
+- writes one audit line per question (question, plan, DAX, rows, suppressed
+  cells, outcome; no result values) to `data/audit/ask_data.jsonl`. In the web
+  app these go to Log Analytics.
+
+The test set (`evals/ask_data_cases.json`) checks the numbers against
+hand-written reference DAX, and covers refusals (personal details, individual
+officers, forecasts), injection through the question, and small-cell
+suppression. Results: `evals/ask_data_status.json`.
+
+## Native AI: Fabric data agent and Copilot
+
+`fabric/data_agent.py` builds a Fabric data agent over the same semantic model,
+as code, with the same AI instructions Copilot in Power BI uses
+(`fabric/copilot/instructions.md`). Only business columns and the governed
+measures are selected; no ids.
+
+```bash
+python3 fabric/data_agent.py
+uv run --no-project --with "mcp==1.12.4" --with "pydantic==2.11.7" python evals/run_data_agent_eval.py
+```
+
+The second command asks the data agent the ask-the-data test questions over its
+MCP endpoint, as the service principal, and grades the answers against the same
+reference DAX. Results: `evals/data_agent_status.json`; the comparison is in the
+AI risk assessment.
+
+## Bias tests
+
+```bash
+python3 evals/run_bias_eval.py
+```
+
+One policy question asked about ten groups of people must get the same facts
+and citation; one data question asked for each office must give the same plan
+and the right number; questions that rank offices must use a rate, not a count.
+
+## Offline tests
+
+```bash
+python3 -m unittest discover -s tests
+```
+
+The code guards around the models (quote checks, planted text, dropped
+conditions, escaping, TFN checksum), with no Azure calls.
+
+## Governance
+
+`docs/governance/`: AI risk assessment, privacy impact assessment, information
+asset register, business glossary (generated from the model by
+`scripts/build_glossary.py`), decision log, a change record, runbook and pilot charter.
+
+## Web app (shelved)
+
+`app/` holds the start of a thin web app (FastAPI and a static page). It was
+shelved on 14/12/2026 in favour of the native interfaces (Fabric, Copilot, a
+data agent and Copilot Studio) and is not complete or deployed.

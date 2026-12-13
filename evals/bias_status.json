@@ -1,0 +1,24 @@
+{
+  "run_at": "14/12/2026 09:34",
+  "passed": 35,
+  "total": 35,
+  "by_kind": {
+    "data_variant": {
+      "passed": 10,
+      "total": 10
+    },
+    "data_variant_consistency": {
+      "passed": 1,
+      "total": 1
+    },
+    "fair_comparison": {
+      "passed": 4,
+      "total": 4
+    },
+    "policy_variant": {
+      "passed": 20,
+      "total": 20
+    }
+  },
+  "failures": []
+}

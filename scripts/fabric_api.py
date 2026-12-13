@@ -1,13 +1,15 @@
 """Small Fabric / Power BI / OneLake REST client for the build scripts.
 
-Authenticates as the app's service principal (client credentials from the
-gitignored .env). Standard library only, so the build needs no packages.
+Authenticates as the app's service principal: client credentials from the
+gitignored .env locally, or from environment variables (Container Apps secrets),
+which take precedence. Standard library only, so the build needs no packages.
 """
 
 from __future__ import annotations
 
 import base64
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -15,8 +17,11 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ENV = dict(l.split("=", 1) for l in (ROOT / ".env").read_text().splitlines() if "=" in l and not l.startswith("#"))
-TENANT, CLIENT, SECRET = ENV["AZURE_TENANT_ID"], ENV["AZURE_CLIENT_ID"], ENV["AZURE_CLIENT_SECRET"]
+_ENV_FILE = ROOT / ".env"
+ENV = dict(l.split("=", 1) for l in _ENV_FILE.read_text().splitlines()
+           if "=" in l and not l.startswith("#")) if _ENV_FILE.exists() else {}
+ENV.update({k: v for k, v in os.environ.items() if k.startswith(("AZURE_", "FABRIC_"))})
+TENANT, CLIENT, SECRET = (ENV.get(k, "") for k in ("AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"))
 
 FABRIC = "https://api.fabric.microsoft.com/v1"
 PBI = "https://api.powerbi.com/v1.0/myorg"
