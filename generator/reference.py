@@ -34,6 +34,20 @@ OFFICES = [
     ("CNS", "Cairns", "Far North", 5),
 ]
 
+# Office effects, so the data has something to find (percent of the base):
+# (estate step duration, complaint rate). Unlisted offices are (100, 100).
+# Assumption for the demo only; says nothing about any real office.
+OFFICE_EFFECTS = {
+    "TSV": (140, 150),
+    "CNS": (130, 135),
+    "ROK": (115, 110),
+    "GCT": (95, 125),
+    "SSC": (90, 85),
+    "IPS": (105, 95),
+}
+# Deceased estates draw more complaints than other matters (percent).
+COMPLAINT_EST_PCT = 170
+
 # Matter types and their share of matters (out of 100).
 MATTER_TYPES = [
     ("FA", "Financial administration", 34),

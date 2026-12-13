@@ -80,8 +80,38 @@ MODEL_TESTS = {
     "estates waiting by stage": 'EVALUATE SUMMARIZECOLUMNS ( fact_estate_stage[current_stage], fact_estate_stage[current_stage_order], "Open", [Open estates at stage], "Median days", [Median days open at stage] ) ORDER BY fact_estate_stage[current_stage_order]',
     "money by financial year": 'EVALUATE SUMMARIZECOLUMNS ( dim_date[financial_year], "In", [Money in], "Out", [Money out] )',
     "dq pass rate by rule": 'EVALUATE SUMMARIZECOLUMNS ( dim_dq_rule[rule_code], "Issues", [Data-quality issues], "Checked", [Records checked], "Pass rate", [Pass rate] )',
-    "complaints by office": 'EVALUATE TOPN ( 3, SUMMARIZECOLUMNS ( dim_office[office_name], "Per 1,000", [Complaints per 1,000 matters] ), [Per 1,000] )',
+    "complaints by office": 'EVALUATE TOPN ( 4, SUMMARIZECOLUMNS ( dim_office[office_name], "Per 1,000", [Complaints per 1,000 matters] ), [Per 1,000] )',
+    "referral to grant by office": 'EVALUATE SUMMARIZECOLUMNS ( dim_office[office_name], "Median days", [Median days referral to grant] ) ORDER BY [Median days] DESC',
 }
+
+
+CONNECTION = "conn-qpt-sql-endpoint"
+
+
+def bind_fixed_identity(ws: str, sm_id: str, server: str, database: str):
+    """Read the SQL endpoint as the app's service principal, not with each user's sign-in (SSO).
+
+    The query API and anonymous embedding both refuse a Direct Lake model that
+    uses single sign-on, so the model gets a cloud connection with a fixed identity.
+    Row-level access is not needed: gold holds no personal details.
+    """
+    conns = f.call("GET", f"{f.FABRIC}/connections")[2]["value"]
+    c = next((c for c in conns if c["displayName"] == CONNECTION), None)
+    if c is None:
+        c = f.call("POST", f"{f.FABRIC}/connections", {
+            "connectivityType": "ShareableCloud", "displayName": CONNECTION,
+            "connectionDetails": {"type": "SQL", "creationMethod": "Sql", "parameters": [
+                {"dataType": "Text", "name": "server", "value": server},
+                {"dataType": "Text", "name": "database", "value": database}]},
+            "privacyLevel": "Organizational",
+            "credentialDetails": {"singleSignOnType": "None", "connectionEncryption": "NotEncrypted",
+                                  "skipTestConnection": False, "credentials": {
+                                      "credentialType": "ServicePrincipal", "servicePrincipalClientId": f.CLIENT,
+                                      "servicePrincipalSecret": f.SECRET, "tenantId": f.TENANT}}})[2]
+    f.call("POST", f"{f.FABRIC}/workspaces/{ws}/semanticModels/{sm_id}/bindConnection", {"connectionBinding": {
+        "id": c["id"], "connectivityType": "ShareableCloud",
+        "connectionDetails": {"type": "SQL", "path": f"{server};{database}"}}})
+    print(f"bound to fixed-identity connection {c['id']}")
 
 
 def model(ws: str, lh: dict):
@@ -99,6 +129,7 @@ def model(ws: str, lh: dict):
     ]}
     sm = f.create_or_update_item(ws, "SemanticModel", MODEL, defn)
     print(f"semantic model {sm['id']}")
+    bind_fixed_identity(ws, sm["id"], props["connectionString"], props["id"])
     s, _h, _b = f.call("POST", f"{f.PBI}/groups/{ws}/datasets/{sm['id']}/refreshes", {"notifyOption": "NoNotification"}, scope=f.SCOPE_PBI)
     for _ in range(60):
         time.sleep(5)
@@ -119,6 +150,17 @@ def model(ws: str, lh: dict):
             print("  " + "  ".join(f"{k.split('[')[-1].rstrip(']')}={v}" for k, v in r.items()))
 
 
+REPORT = "Trustee operations"
+
+
+def report(ws: str):
+    sys.path.insert(0, str(f.ROOT / "fabric"))
+    from report import build_report_parts
+    sm = f.find_item(ws, "SemanticModel", MODEL)
+    rep = f.create_or_update_item(ws, "Report", REPORT, {"parts": build_report_parts(sm["id"])})
+    print(f"report {rep['id']}")
+
+
 def main(steps: list[str]):
     ws = f.workspace_id()
     lh = lakehouse(ws)
@@ -129,6 +171,8 @@ def main(steps: list[str]):
             upload(ws, lh)
         elif s == "notebooks":
             notebooks(ws, lh)
+        elif s == "report":
+            report(ws)
         elif s == "model":
             model(ws, lh)
         elif s.startswith("run:"):

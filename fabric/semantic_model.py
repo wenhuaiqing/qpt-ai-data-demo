@@ -102,7 +102,7 @@ TABLES: dict[str, tuple[str, list[tuple[str, str, str, bool]]]] = {
     "fact_estate_stage": ("Deceased estates: the latest milestone each estate has reached, i.e. where it is waiting.", [
         ("matter_id", S, "Matter id.", True),
         ("office_code", S, "Office code.", True),
-        ("current_stage", S, "Latest milestone reached.", False),
+        ("current_stage", S, "Latest milestone reached, numbered in process order, e.g. 5. Grant issued.", False),
         ("current_stage_order", I, "Order of the latest milestone.", False),
         ("stage_reached_date_key", I, "Date the latest milestone was reached.", True),
         ("status", S, "Open or Closed.", False),
@@ -159,7 +159,7 @@ MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
          "Matters open at the extract date (30/06/2026).", "Matters"),
         ("Matters opened", "[Matters]", "#,0",
          "Matters opened in the period (by opened date).", "Matters"),
-        ("Matters closed", "CALCULATE ( [Matters], USERELATIONSHIP ( fact_matter[closed_date_key], dim_date[date_key] ) )",
+        ("Matters closed", "CALCULATE ( [Matters], USERELATIONSHIP ( fact_matter[closed_date_key], dim_date[date_key] ), NOT ISBLANK ( fact_matter[closed_date_key] ) )",
          "#,0", "Matters closed in the period (by closed date).", "Matters"),
         ("Median days to close", "MEDIAN ( fact_matter[days_to_close] )", "#,0",
          "Median days from opened to closed, for closed matters with consistent dates.", "Matters"),
@@ -217,9 +217,9 @@ MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
     "fact_dq_issue": [
         ("Data-quality issues", "COUNTROWS ( fact_dq_issue )", "#,0", "Records that break a data-quality rule.", "Data quality"),
         ("Records checked",
-         'SWITCH ( SELECTEDVALUE ( dim_dq_rule[entity] ), "client", COUNTROWS ( ALL ( dim_client ) ), "matter", COUNTROWS ( ALL ( fact_matter ) ), "transaction", COUNTROWS ( ALL ( fact_transaction ) ), "matter_event", COUNTROWS ( ALL ( fact_estate_milestone ) ) )',
+         'SWITCH ( SELECTEDVALUE ( dim_dq_rule[entity] ), "client", COUNTROWS ( ALLNOBLANKROW ( dim_client ) ), "matter", COUNTROWS ( ALLNOBLANKROW ( fact_matter ) ), "transaction", COUNTROWS ( ALLNOBLANKROW ( fact_transaction ) ), "matter_event", COUNTROWS ( ALLNOBLANKROW ( fact_estate_milestone ) ) )',
          "#,0", "Records the rule checks (for one rule at a time).", "Data quality"),
-        ("Pass rate", "1 - DIVIDE ( [Data-quality issues], [Records checked] )", "0.00%",
+        ("Pass rate", "IF ( NOT ISBLANK ( [Records checked] ), 1 - DIVIDE ( [Data-quality issues], [Records checked] ) )", "0.000%",
          "Share of records that pass the rule.", "Data quality"),
     ],
 }

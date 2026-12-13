@@ -108,6 +108,8 @@ class Gen:
     def new_matter(self, client: dict, mtype: str, opened: int, closed: int | None) -> dict:
         office = client["office_code"]
         offs = self.officers_by_office[office]
+        if closed is not None and closed > AS_AT:
+            closed = None
         m = {
             "matter_id": f"M{len(self.matters) + 1:07d}", "client_id": client["client_id"],
             "matter_type": mtype, "office_code": office, "officer_id": offs[self.r.randrange(len(offs))],
@@ -125,7 +127,7 @@ class Gen:
             mtype = self.pick_w(ref.MATTER_TYPES)[0]
             if mtype == "EST":
                 dob = D(date(1925, 1, 1)) + self.r.randrange(365 * 70)
-                dod = self.between(WIN_START - 30, WIN_END - 20)
+                dod = self.between(WIN_START - 30, AS_AT - 60)
                 c = self.new_client(office, dob, dod)
                 self.open_estate(c, dod)
                 continue
@@ -136,10 +138,12 @@ class Gen:
             opened = self.between(D(date(2008, 7, 1)), WIN_END - 30)
             # FA and will clients sometimes die in the window; FA closes, an estate opens.
             dies = mtype in ("FA", "WIL") and self.r.randrange(100) < (9 if mtype == "FA" else 6)
-            dod = self.between(max(opened + 60, WIN_START), WIN_END - 20) if dies and opened + 60 < WIN_END - 20 else None
+            dod = self.between(max(opened + 60, WIN_START), AS_AT - 60) if dies and opened + 60 < AS_AT - 60 else None
             c = self.new_client(office, dob, dod)
             c["created_date"] = iso(opened - self.between(0, 20))
             closed = None
+            if mtype == "WIL" and dod is not None:
+                closed = dod + self.between(1, 30)  # will released to the estate
             if mtype == "FA":
                 if dod is not None:
                     closed = dod + self.between(5, 40)
@@ -200,8 +204,9 @@ class Gen:
             band = self.r.randrange(100)
             gross = self.money(500_000, 15_000_000) if band < 55 else self.money(15_000_000, 80_000_000) if band < 92 else self.money(80_000_000, 250_000_000)
             reached = []
+            slow = ref.OFFICE_EFFECTS.get(m["office_code"], (100, 100))[0]
             for code, lo, hi in ref.ESTATE_MILESTONES:
-                day = day + self.between(lo, hi)
+                day = day + self.between(lo, hi) * slow // 100
                 if day > AS_AT:
                     break
                 reached.append((code, day))
@@ -240,8 +245,14 @@ class Gen:
         self._tid = tid
 
     def make_complaints(self):
-        k = len(self.matters) * ref.COMPLAINT_RATE_PER_1000_MATTERS // 1000
-        for i, m in enumerate(self.r.sample(self.matters, k)):
+        chosen = []
+        for m in self.matters:
+            pct = ref.OFFICE_EFFECTS.get(m["office_code"], (100, 100))[1]
+            if m["matter_type"] == "EST":
+                pct = pct * ref.COMPLAINT_EST_PCT // 100
+            if self.r.randrange(1000 * 100) < ref.COMPLAINT_RATE_PER_1000_MATTERS * pct:
+                chosen.append(m)
+        for i, m in enumerate(chosen):
             lo = max(D(date.fromisoformat(m["opened_date"])), WIN_START)
             hi = min(D(date.fromisoformat(m["closed_date"])) if m["closed_date"] else AS_AT, AS_AT)
             if lo > hi:

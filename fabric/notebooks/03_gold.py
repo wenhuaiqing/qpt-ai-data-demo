@@ -36,7 +36,7 @@ save("dim_date", """
            'Q' || CAST(((month(d) + 5) % 12) // 3 + 1 AS VARCHAR) AS fy_quarter,
            CASE WHEN month(d) >= 7 THEN month(d) - 6 ELSE month(d) + 6 END AS fy_month_number,
            dayofweek(d) NOT IN (0, 6) AS is_weekday
-    FROM range(DATE '2008-07-01', DATE '2027-07-01', INTERVAL 1 DAY) AS r(d)""")
+    FROM range(DATE '2008-07-01', DATE '2028-07-01', INTERVAL 1 DAY) AS r(d)""")
 
 save("dim_office", "SELECT office_code, office_name, region FROM s_office")
 save("dim_matter_type", "SELECT matter_type, matter_type_name FROM s_matter_type")
@@ -44,8 +44,8 @@ save("dim_complaint_category", "SELECT category_code, category_name FROM s_compl
 save("dim_officer", """
     SELECT officer_id, office_code, role, fte FROM s_officer
     UNION ALL
-    SELECT DISTINCT officer_id, office_code, 'Unknown officer', 0.0
-    FROM s_matter m WHERE NOT officer_known""")
+    SELECT officer_id, min(office_code), 'Unknown officer', 0.0
+    FROM s_matter WHERE NOT officer_known GROUP BY officer_id""")
 save("dim_client", """
     SELECT client_id, office_code, gender,
            CASE WHEN age_years IS NULL THEN 'Unknown'
@@ -98,7 +98,14 @@ save("fact_estate_milestone", f"""
 
 # Where each open estate is waiting: its latest milestone reached.
 save("fact_estate_stage", """
-    SELECT s.matter_id, s.office_code, s.event_type AS current_stage, s.milestone_order AS current_stage_order,
+    SELECT s.matter_id, s.office_code,
+           CAST(s.milestone_order AS VARCHAR) || '. ' || CASE s.event_type
+               WHEN 'REFERRAL' THEN 'Referral received' WHEN 'DEATH_CERT_RECEIVED' THEN 'Death certificate received'
+               WHEN 'ASSETS_IDENTIFIED' THEN 'Assets identified' WHEN 'GRANT_APPLIED' THEN 'Grant applied for'
+               WHEN 'GRANT_ISSUED' THEN 'Grant issued' WHEN 'ASSETS_COLLECTED' THEN 'Assets collected'
+               WHEN 'LIABILITIES_PAID' THEN 'Liabilities paid' WHEN 'DISTRIBUTION' THEN 'Distributed'
+               WHEN 'CLOSED' THEN 'Closed' END AS current_stage,
+           s.milestone_order AS current_stage_order,
            s.date_key AS stage_reached_date_key, m.status, m.days_open_at_extract
     FROM fact_estate_milestone s JOIN fact_matter m USING (matter_id)
     WHERE NOT s.dq_future_dated
