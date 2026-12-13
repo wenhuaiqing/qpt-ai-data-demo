@@ -88,9 +88,9 @@ MODEL_BIM = {
         "tables": [{
             "name": "Matters",
             "columns": [
-                {"name": "Office", "dataType": "string", "sourceColumn": "[Office]", "isNameInferred": True},
-                {"name": "Matter type", "dataType": "string", "sourceColumn": "[Matter type]", "isNameInferred": True},
-                {"name": "Open matters", "dataType": "int64", "sourceColumn": "[Open matters]", "isNameInferred": True},
+                {"name": "Office", "dataType": "string", "sourceColumn": "[Office]", "type": "calculatedTableColumn", "isDataTypeInferred": True},
+                {"name": "Matter type", "dataType": "string", "sourceColumn": "[Matter type]", "type": "calculatedTableColumn", "isDataTypeInferred": True},
+                {"name": "Open matters", "dataType": "int64", "sourceColumn": "[Open matters]", "type": "calculatedTableColumn", "isDataTypeInferred": True},
             ],
             "partitions": [{
                 "name": "Matters",
@@ -125,14 +125,9 @@ def main():
     step("workspace on capacity", True, wsid)
 
     # make the human admin a workspace admin so they can open it in the portal
-    s, _h, b = call("GET", f"https://graph.microsoft.com/v1.0/users/{urllib.parse.quote(ADMIN_UPN)}",
-                    scope="https://graph.microsoft.com/.default")
-    if s < 400:
-        s, _h, b = call("POST", f"{FABRIC}/workspaces/{wsid}/roleAssignments",
-                        {"principal": {"id": b["id"], "type": "User"}, "role": "Admin"})
-        print(f"info  fabric-admin workspace role: {'added' if s < 300 else 'exists or skipped (' + str(s) + ')'}")
-    else:
-        print(f"info  could not look up {ADMIN_UPN} in Graph ({s}); add it to the workspace by hand")
+    s, _h, b = call("POST", f"{FABRIC}/workspaces/{wsid}/roleAssignments",
+                    {"principal": {"id": ENV["FABRIC_ADMIN_OBJECT_ID"], "type": "User"}, "role": "Admin"})
+    print(f"info  fabric-admin workspace role: {'added' if s < 300 else 'exists or skipped (' + str(s) + ')'}")
 
     # 3. semantic model
     s, _h, body = call("GET", f"{FABRIC}/workspaces/{wsid}/semanticModels")
