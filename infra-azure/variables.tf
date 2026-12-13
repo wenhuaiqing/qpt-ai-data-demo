@@ -47,3 +47,22 @@ variable "budget_aud" {
 variable "budget_alert_email" {
   type = string
 }
+
+# Regional Standard deployments (Australia East). Capacity is thousands of tokens per minute.
+variable "chat_model" {
+  type = object({
+    name     = string
+    version  = string
+    capacity = number
+  })
+  default = {
+    name     = "gpt-4.1-mini"
+    version  = "2025-04-14"
+    capacity = 30
+  }
+}
+
+variable "embed_capacity" {
+  type    = number
+  default = 30
+}

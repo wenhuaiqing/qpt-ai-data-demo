@@ -5,7 +5,8 @@
 #   - a Fabric F2 capacity, running 08:00-18:00 on weekdays (Brisbane) and
 #     suspended otherwise by two Logic Apps
 #   - a monthly budget alert
-# Later phases add Azure AI Search, Azure OpenAI and the web app here.
+#   - policy PDFs, Azure AI Search and Azure OpenAI (ai.tf)
+# Later phases add the web app here.
 #
 # State is local: one operator, one portfolio deployment.
 
