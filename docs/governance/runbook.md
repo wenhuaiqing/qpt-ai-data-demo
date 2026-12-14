@@ -35,6 +35,7 @@ Then run every test suite (README) and compare with the recorded status files.
 | A document with personal details is found in the library | Ingest checks should have stopped it: remove the blob, rebuild the index (`build_search.py`), confirm the check result, tell the Privacy Officer (POL-030 s3), and add the pattern to the ingest checks. |
 | Prompt shield blocks many questions | Look for a newly indexed document with instruction-like text; the ingest report flags these. |
 | Data-quality check fails (`check_dq.py` exits 1) | Do not publish the model refresh. Compare `dq_issues.csv` with the previous run. |
+| Query API fails on every query, even `EVALUATE ROW("x", 1)`; refresh fails with `DMTS_MonikerWithUnboundDataSources` | Someone opened the model in the web editor, which drops the fixed-identity connection binding (seen 14/12/2026). Rebind with `bind_fixed_identity` in `scripts/build_fabric.py`, refresh, then run `check_suppression.py`. |
 | Capacity throttling (slow report, Copilot errors) | Fabric Capacity Metrics app; Copilot and data agent use the same F2 as the report. |
 
 ## Keys and access

@@ -112,11 +112,17 @@ as code, with the same AI instructions Copilot in Power BI uses
 measures are selected; no ids.
 
 Copilot in Power BI reads its instructions from the model ("Prep data for AI").
-That part is not yet applied: the definition API accepts `Copilot/` parts from
-the service principal (the update reports success) but does not store them
-(tried twice on 14/12/2026). The fallback is one manual step by a Pro user:
-paste `fabric/copilot/instructions.md` into Prep data for AI, then pull the
-definition back into the repo.
+They were applied by hand on 14/12/2026 (paste `fabric/copilot/instructions.md`
+into Prep data for AI; Q&A must be on for the model). They cannot be set as
+code here: the definition API accepts `Copilot/` parts from the service
+principal and reports success but does not store them, and the definition it
+returns does not include the instructions applied in the UI. After any
+redeploy of the model, check they are still there.
+
+Check on 14/12/2026: asked "Which office has the most complaints?", report
+Copilot answered Cairns, 79.7 per 1,000 matters, which matches the model. By raw
+count it would have been Gold Coast (229 complaints against Cairns' 102); the
+instructions ask for rates when comparing groups.
 
 ```bash
 python3 fabric/data_agent.py
