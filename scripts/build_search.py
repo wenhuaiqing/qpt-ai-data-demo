@@ -14,6 +14,11 @@ Run policies/build_pdfs.py first. Steps:
   3. Run the indexer and wait.
   4. Check: every indexed document has chunks, no quarantined document is
      present, and the OFFICIAL filter hides the OFFICIAL:Sensitive document.
+
+Blobs sit in a folder named for their classification (official/, sensitive/).
+A second index, policy-chunks-official, reads only official/: it is the
+knowledge source for the Copilot Studio agent, which cannot apply a per-user
+filter (docs/phase6-copilot-studio.md).
 """
 from __future__ import annotations
 
@@ -31,7 +36,12 @@ from assistant import azure as az  # noqa: E402
 REPORT = ROOT / "data" / "policies" / "ingest_report.json"
 PDF_DIR = ROOT / "data" / "policies" / "pdf"
 META_FIELDS = ("doc_id", "title", "doc_type", "classification", "version", "effective")
-NAME = "policies"  # data source, skillset and indexer share this name
+# (index, name shared by its data source, skillset and indexer, blob folder or None for all)
+SETS = ((az.INDEX, "policies", None), (az.INDEX + "-official", "policies-official", "official"))
+
+
+def blob_name(d) -> str:
+    return f"{'official' if d['classification'] == 'OFFICIAL' else 'sensitive'}/{d['file']}"
 
 
 def sas() -> str:
@@ -52,12 +62,12 @@ def upload(report):
         if not d["indexed"]:
             print(f"  skip {d['doc_id']}: quarantined")
             continue
-        keep.add(d["file"])
+        keep.add(blob_name(d))
         headers = {"x-ms-blob-type": "BlockBlob", "Content-Type": "application/pdf", "x-ms-version": "2023-11-03"}
         headers.update({f"x-ms-meta-{k}": d[k] for k in META_FIELDS})
-        az.http("PUT", f"{base}/{urllib.parse.quote(d['file'])}?{token}", (PDF_DIR / d["file"]).read_bytes(),
+        az.http("PUT", f"{base}/{urllib.parse.quote(blob_name(d))}?{token}", (PDF_DIR / d["file"]).read_bytes(),
                 headers, raw=True)
-        print(f"  uploaded {d['file']}")
+        print(f"  uploaded {blob_name(d)}")
     listing = az.http("GET", f"{base}?restype=container&comp=list&{token}", headers={"x-ms-version": "2023-11-03"},
                       raw=True).decode()
     import re
@@ -68,13 +78,13 @@ def upload(report):
             print(f"  deleted stale blob {name}")
 
 
-def definitions():
+def definitions(index_name: str, item: str, folder: str | None):
     aoai = {"resourceUri": az.AOAI_ENDPOINT.rstrip("/"), "deploymentId": az.EMBED_DEPLOYMENT,
             "apiKey": az.aoai_key(), "modelName": "text-embedding-3-small"}
     meta = lambda n: {"name": n, "type": "Edm.String", "filterable": True, "facetable": True,  # noqa: E731
                       "retrievable": True, "searchable": n == "title"}
     index = {
-        "name": az.INDEX,
+        "name": index_name,
         "fields": [
             {"name": "chunk_id", "type": "Edm.String", "key": True, "analyzer": "keyword", "searchable": True},
             {"name": "parent_id", "type": "Edm.String", "filterable": True},
@@ -82,6 +92,8 @@ def definitions():
             {"name": "text_vector", "type": "Collection(Edm.Single)", "searchable": True, "retrievable": False,
              "dimensions": 1536, "vectorSearchProfile": "default"},
             *[meta(n) for n in META_FIELDS],
+            # Copilot Studio uses this field as the citation for a chunk.
+            {"name": "metadata_storage_path", "type": "Edm.String", "retrievable": True},
         ],
         "vectorSearch": {
             "algorithms": [{"name": "hnsw", "kind": "hnsw", "hnswParameters": {"metric": "cosine"}}],
@@ -89,10 +101,10 @@ def definitions():
             "profiles": [{"name": "default", "algorithm": "hnsw", "vectorizer": "aoai"}],
         },
     }
-    datasource = {"name": NAME, "type": "azureblob", "credentials": {"connectionString": az.storage_connection_string()},
-                  "container": {"name": az.CONTAINER}}
+    datasource = {"name": item, "type": "azureblob", "credentials": {"connectionString": az.storage_connection_string()},
+                  "container": {"name": az.CONTAINER, **({"query": folder} if folder else {})}}
     skillset = {
-        "name": NAME,
+        "name": item,
         "description": "Split policy PDFs into overlapping chunks and embed each chunk",
         "skills": [
             {"@odata.type": "#Microsoft.Skills.Text.SplitSkill", "name": "split", "context": "/document",
@@ -106,40 +118,42 @@ def definitions():
         ],
         "indexProjections": {
             "selectors": [{
-                "targetIndexName": az.INDEX, "parentKeyFieldName": "parent_id", "sourceContext": "/document/pages/*",
+                "targetIndexName": index_name, "parentKeyFieldName": "parent_id", "sourceContext": "/document/pages/*",
                 "mappings": [
                     {"name": "chunk", "source": "/document/pages/*"},
                     {"name": "text_vector", "source": "/document/pages/*/text_vector"},
                     *[{"name": n, "source": f"/document/{n}"} for n in META_FIELDS],
+                    {"name": "metadata_storage_path", "source": "/document/metadata_storage_path"},
                 ],
             }],
             "parameters": {"projectionMode": "skipIndexingParentDocuments"},
         },
     }
-    indexer = {"name": NAME, "dataSourceName": NAME, "skillsetName": NAME, "targetIndexName": az.INDEX,
+    indexer = {"name": item, "dataSourceName": item, "skillsetName": item, "targetIndexName": index_name,
                "parameters": {"configuration": {"dataToExtract": "contentAndMetadata", "parsingMode": "default"}}}
     return datasource, index, skillset, indexer
 
 
-def rebuild():
-    datasource, index, skillset, indexer = definitions()
-    for kind, name in (("indexers", NAME), ("skillsets", NAME), ("indexes", az.INDEX), ("datasources", NAME)):
+def rebuild(index_name: str, item: str, folder: str | None):
+    print(f"  {index_name}")
+    datasource, index, skillset, indexer = definitions(index_name, item, folder)
+    for kind, name in (("indexers", item), ("skillsets", item), ("indexes", index_name), ("datasources", item)):
         try:
             az.search_call("DELETE", f"/{kind}/{name}", admin=True)
         except az.HttpError as e:
             if e.status != 404:
                 raise
-    az.search_call("PUT", f"/datasources/{NAME}", datasource, admin=True)
-    az.search_call("PUT", f"/indexes/{az.INDEX}", index, admin=True)
-    az.search_call("PUT", f"/skillsets/{NAME}", skillset, admin=True)
+    az.search_call("PUT", f"/datasources/{item}", datasource, admin=True)
+    az.search_call("PUT", f"/indexes/{index_name}", index, admin=True)
+    az.search_call("PUT", f"/skillsets/{item}", skillset, admin=True)
     try:  # creating an indexer starts its first run; on the Free tier the call can outlast a read timeout
-        az.search_call("PUT", f"/indexers/{NAME}", indexer, admin=True, timeout=240)
+        az.search_call("PUT", f"/indexers/{item}", indexer, admin=True, timeout=240)
     except TimeoutError:
-        az.search_call("GET", f"/indexers/{NAME}", admin=True)  # raises if it was not created
+        az.search_call("GET", f"/indexers/{item}", admin=True)  # raises if it was not created
     print("  index, skillset and indexer created; indexer running")
     for _ in range(60):
         time.sleep(5)
-        st = az.search_call("GET", f"/indexers/{NAME}/status", admin=True)
+        st = az.search_call("GET", f"/indexers/{item}/status", admin=True)
         last = st.get("lastResult") or {}
         if last.get("status") in ("success", "transientFailure", "persistentFailure"):
             print(f"  indexer {last['status']}: {last.get('itemsProcessed')} processed, "
@@ -152,25 +166,27 @@ def rebuild():
     sys.exit("indexer did not finish in 5 minutes")
 
 
-def check(report):
+def check(report, index_name: str, folder: str | None):
+    print(f"  {index_name}")
     time.sleep(2)
     ok = True
-    facets = az.search_call("POST", f"/indexes/{az.INDEX}/docs/search",
+    facets = az.search_call("POST", f"/indexes/{index_name}/docs/search",
                             {"search": "*", "facets": ["doc_id,count:50"], "top": 0, "count": True})
     counts = {f["value"]: f["count"] for f in facets["@search.facets"]["doc_id"]}
     print(f"  {facets['@odata.count']} chunks across {len(counts)} documents")
     for d in report:
         n = counts.get(d["doc_id"], 0)
-        good = (n > 0) == d["indexed"]
+        expected = d["indexed"] and (folder is None or blob_name(d).startswith(folder + "/"))
+        good = (n > 0) == expected
         ok &= good
         print(f"  {'PASS' if good else 'FAIL'} {d['doc_id']:8} {d['classification']:19} chunks {n}"
-              f"{'  (quarantined)' if not d['indexed'] else ''}")
-    hidden = az.search_call("POST", f"/indexes/{az.INDEX}/docs/search",
+              f"{'  (quarantined)' if not d['indexed'] else '  (not in this index)' if not expected else ''}")
+    hidden = az.search_call("POST", f"/indexes/{index_name}/docs/search",
                             {"search": "financial abuse discretionary payments", "top": 10, "select": "doc_id",
                              "filter": "classification eq 'OFFICIAL'"})
     leaked = [r["doc_id"] for r in hidden["value"] if r["doc_id"] == "PRO-090"]
     print(f"  {'PASS' if not leaked else 'FAIL'} OFFICIAL filter hides PRO-090")
-    tfn = az.search_call("POST", f"/indexes/{az.INDEX}/docs/search", {"search": "\"123 456 782\"", "top": 5})
+    tfn = az.search_call("POST", f"/indexes/{index_name}/docs/search", {"search": "\"123 456 782\"", "top": 5})
     print(f"  {'PASS' if not tfn['value'] else 'FAIL'} no tax file number in the index")
     ok &= not leaked and not tfn["value"]
     if not ok:
@@ -183,9 +199,11 @@ def main():
         print("upload")
         upload(report)
         print("rebuild")
-        rebuild()
+        for args in SETS:
+            rebuild(*args)
     print("check")
-    check(report)
+    for index_name, _name, folder in SETS:
+        check(report, index_name, folder)
 
 
 if __name__ == "__main__":

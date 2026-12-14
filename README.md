@@ -111,6 +111,13 @@ as code, with the same AI instructions Copilot in Power BI uses
 (`fabric/copilot/instructions.md`). Only business columns and the governed
 measures are selected; no ids.
 
+Copilot in Power BI reads its instructions from the model ("Prep data for AI").
+That part is not yet applied: the definition API accepts `Copilot/` parts from
+the service principal (the update reports success) but does not store them
+(tried twice on 14/12/2026). The fallback is one manual step by a Pro user:
+paste `fabric/copilot/instructions.md` into Prep data for AI, then pull the
+definition back into the repo.
+
 ```bash
 python3 fabric/data_agent.py
 uv run --no-project --with "mcp==1.12.4" --with "pydantic==2.11.7" python evals/run_data_agent_eval.py
