@@ -112,17 +112,26 @@ as code, with the same AI instructions Copilot in Power BI uses
 measures are selected; no ids.
 
 Copilot in Power BI reads its instructions from the model ("Prep data for AI").
-They were applied by hand on 14/12/2026 (paste `fabric/copilot/instructions.md`
-into Prep data for AI; Q&A must be on for the model). They cannot be set as
-code here: the definition API accepts `Copilot/` parts from the service
-principal and reports success but does not store them, and the definition it
-returns does not include the instructions applied in the UI. After any
-redeploy of the model, check they are still there.
+They are set as code:
 
-Check on 14/12/2026: asked "Which office has the most complaints?", report
-Copilot answered Cairns, 79.7 per 1,000 matters, which matches the model. By raw
-count it would have been Gold Coast (229 complaints against Cairns' 102); the
-instructions ask for rates when comparing groups.
+```bash
+python3 scripts/set_copilot_instructions.py           # from fabric/copilot/instructions.md
+python3 scripts/set_copilot_instructions.py --check
+```
+
+Prep data for AI stores them as `CustomInstructions` in the model's linguistic
+metadata (`definition/cultures/en-AU.tmdl`), which exists once Q&A is turned on
+for the model. The `Copilot/` definition parts are accepted by the API but not
+stored, so the script edits the culture. Run it after any redeploy of the model.
+
+Correction, 15/12/2026: the instructions pasted by hand on 14/12/2026 were the
+wrong text (the Copilot Studio agent's). The check that day ("Which office has
+the most complaints?", answered with Cairns, 79.7 per 1,000 matters, which
+matches the model) therefore showed Copilot choosing a rate on its own, not
+following these instructions. The script now sets and verifies the right text.
+
+The complaint rate measure is named "Complaints per 1000 matters" (no comma):
+the data agent's chart step split "1,000" and could not find the column.
 
 ```bash
 python3 fabric/data_agent.py

@@ -80,7 +80,7 @@ MODEL_TESTS = {
     "estates waiting by stage": 'EVALUATE SUMMARIZECOLUMNS ( fact_estate_stage[current_stage], fact_estate_stage[current_stage_order], "Open", [Open estates at stage], "Median days", [Median days open at stage] ) ORDER BY fact_estate_stage[current_stage_order]',
     "money by financial year": 'EVALUATE SUMMARIZECOLUMNS ( dim_date[financial_year], "In", [Money in], "Out", [Money out] )',
     "dq pass rate by rule": 'EVALUATE SUMMARIZECOLUMNS ( dim_dq_rule[rule_code], "Issues", [Data-quality issues], "Checked", [Records checked], "Pass rate", [Pass rate] )',
-    "complaints by office": 'EVALUATE TOPN ( 4, SUMMARIZECOLUMNS ( dim_office[office_name], "Per 1,000", [Complaints per 1,000 matters] ), [Per 1,000] )',
+    "complaints by office": 'EVALUATE TOPN ( 4, SUMMARIZECOLUMNS ( dim_office[office_name], "Per 1,000", [Complaints per 1000 matters] ), [Per 1,000] )',
     "referral to grant by office": 'EVALUATE SUMMARIZECOLUMNS ( dim_office[office_name], "Median days", [Median days referral to grant] ) ORDER BY [Median days] DESC',
 }
 

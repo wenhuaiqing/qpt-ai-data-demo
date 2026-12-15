@@ -22,7 +22,7 @@ OFFICE, FY = "dim_office[office_name]", "dim_date[financial_year]"
 CHECKS = [
     ("Complaints", [OFFICE, "dim_complaint_category[category_name]", "fact_complaint[channel]"], "COUNTROWS ( fact_complaint )"),
     ("Median days to resolve", [OFFICE, "dim_complaint_category[category_name]"], "COUNT ( fact_complaint[days_to_resolve] )"),
-    ("Complaints per 1,000 matters", [OFFICE, "dim_complaint_category[category_name]", FY], "COUNTROWS ( fact_complaint )"),
+    ("Complaints per 1000 matters", [OFFICE, "dim_complaint_category[category_name]", FY], "COUNTROWS ( fact_complaint )"),
     ("Upheld rate", [OFFICE, "dim_complaint_category[category_name]"],
      'CALCULATE ( COUNTROWS ( fact_complaint ), fact_complaint[outcome] IN { "Upheld", "Partly upheld" } )'),
     ("Matters", [OFFICE, "dim_matter_type[matter_type_name]", "dim_client[age_band]", "dim_client[gender]"], "COUNTROWS ( fact_matter )"),

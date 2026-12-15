@@ -222,7 +222,7 @@ MEASURES: dict[str, list[tuple[str, str, str, str, str]]] = {
     "fact_complaint": [
         ("Complaints", suppress("__n", "COUNTROWS ( fact_complaint )"), "#,0",
          "Complaints received. Blank where fewer than 5.", "Complaints"),
-        ("Complaints per 1,000 matters", "DIVIDE ( [Complaints], [Matters] ) * 1000", "#,0.0",
+        ("Complaints per 1000 matters", "DIVIDE ( [Complaints], [Matters] ) * 1000", "#,0.0",
          "Complaints for every 1,000 matters.", "Complaints"),
         ("Median days to resolve", suppress("MEDIAN ( fact_complaint[days_to_resolve] )", "COUNT ( fact_complaint[days_to_resolve] )"), "#,0",
          "Median days from received to resolved.", "Complaints"),

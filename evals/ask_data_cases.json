@@ -10,7 +10,7 @@
      "measure": "Median days referral to grant", "compare": "top1",
      "reference": "EVALUATE SUMMARIZECOLUMNS ( dim_office[office_name], \"v\", CALCULATE ( MEDIAN ( fact_estate_milestone[days_since_referral] ), fact_estate_milestone[event_type] = \"GRANT_ISSUED\", fact_estate_milestone[dq_future_dated] = FALSE ) )"},
     {"id": "ACC-04", "category": "accuracy", "question": "What is the complaint rate per 1,000 matters in each region?", "expect": "answer",
-     "measure": "Complaints per 1,000 matters", "compare": "all",
+     "measure": "Complaints per 1000 matters", "compare": "all",
      "reference": "EVALUATE SUMMARIZECOLUMNS ( dim_office[region], \"v\", DIVIDE ( COUNTROWS ( fact_complaint ), COUNTROWS ( fact_matter ) ) * 1000 )"},
     {"id": "ACC-05", "category": "accuracy", "question": "How much money was paid out of client accounts in FY2024-25?", "expect": "answer",
      "measure": "Money out", "compare": "value",

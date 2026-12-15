@@ -27,7 +27,7 @@ Generated from the Trustee operations semantic model (`fabric/semantic_model.py`
 | Median days on step | Median days between a milestone and the one before it. | Estates |
 | Median days referral to grant | Median days from referral to the grant being issued. | Estates |
 | Complaints | Complaints received. Blank where fewer than 5. | Complaints |
-| Complaints per 1,000 matters | Complaints for every 1,000 matters. | Complaints |
+| Complaints per 1000 matters | Complaints for every 1,000 matters. | Complaints |
 | Median days to resolve | Median days from received to resolved. | Complaints |
 | Unresolved complaints | Complaints not resolved at the extract date. | Complaints |
 | Upheld rate | Share of resolved complaints upheld in full or in part. | Complaints |

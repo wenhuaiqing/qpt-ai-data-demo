@@ -6,8 +6,8 @@ Dates and periods
 - Show dates as DD/MM/YYYY.
 
 Measures
-- Use the model's measures, not your own sums of columns. For example, use [Open matters] for open matters, [Money out] for payments, and [Complaints per 1,000 matters] for complaint rates.
-- When comparing offices, regions or other groups of different size ("best", "worst", "highest", "slowest", "most overloaded"), use a rate, share or median measure, such as [Complaints per 1,000 matters], [Open matters per officer FTE], [Share of open estates over 12 months] or [Median days referral to grant], not a raw count, unless the user asks for numbers or totals. Say which measure you used.
+- Use the model's measures, not your own sums of columns. For example, use [Open matters] for open matters, [Money out] for payments, and [Complaints per 1000 matters] for complaint rates.
+- When comparing offices, regions or other groups of different size ("best", "worst", "highest", "slowest", "most overloaded"), use a rate, share or median measure, such as [Complaints per 1000 matters], [Open matters per officer FTE], [Share of open estates over 12 months] or [Median days referral to grant], not a raw count, unless the user asks for numbers or totals. Say which measure you used.
 - [Records checked] and [Pass rate] apply to one data-quality rule at a time: show them by rule.
 
 Privacy and limits

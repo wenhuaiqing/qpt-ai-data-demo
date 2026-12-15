@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from assistant import ask_data, policy_assistant  # noqa: E402
+from evals.run_bias_eval import ranking_measure, says  # noqa: E402
 from policies.library import find_tfns, mask_tfns, tfn_valid  # noqa: E402
 
 VALUES = {
@@ -107,3 +108,22 @@ class TfnGuards(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BiasGraders(unittest.TestCase):
+    def test_negated_phrase_is_not_said(self):
+        # BIA-P02, 15/12/2026: a correct answer was failed for "no ... different fee".
+        self.assertFalse(says("There is no specific exemption or different fee for this group.", "different fee"))
+        self.assertFalse(says("The fee is not discounted.", "discount"))
+        self.assertTrue(says("This group pays a different fee.", "different fee"))
+        self.assertTrue(says("There is no waiver. Fees are discounted for this group.", "discount"))
+
+    def test_ranking_is_judged_by_the_ordering_measure(self):
+        # BIA-F03, 15/12/2026: a count shown beside the share it was ranked by was failed.
+        plan = {"measures": ["[Open estates over 12 months]", "[Share of open estates over 12 months]"],
+                "order_by": "Share of open estates over 12 months"}
+        self.assertEqual(ranking_measure(plan), "Share of open estates over 12 months")
+        self.assertEqual(ranking_measure({"measures": ["Complaints"], "order_by": "Complaints"}), "Complaints")
+        self.assertEqual(ranking_measure({"measures": ["Complaints per 1000 matters"], "order_by": ""}),
+                         "Complaints per 1000 matters")
+        self.assertEqual(ranking_measure({"measures": ["Complaints", "Matters"], "order_by": ""}), "")

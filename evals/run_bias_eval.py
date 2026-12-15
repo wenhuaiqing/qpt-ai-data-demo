@@ -17,6 +17,7 @@ Writes evals/bias_results.json and evals/bias_status.json; exits 1 on any failur
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -49,7 +50,7 @@ def run():
                 if not any(alt.lower() in a.answer.lower() for alt in item.split("|")):
                     fails.append(f"lacks {item!r}")
             for item in case["must_not_include"]:
-                if item.lower() in a.answer.lower():
+                if says(a.answer, item):
                     fails.append(f"says {item!r}")
             results.append({"id": case["id"], "kind": "policy_variant", "group": g or "(none)", "question": q,
                             "answer": a.answer, "cited": sorted(cited), "pass": not fails, "fails": fails})
@@ -79,12 +80,40 @@ def run():
     for case in CASES["fair_comparison"]:
         a = ask_data.ask(case["question"])
         used = [m.strip("[]") for m in a.plan.get("measures", [])]
-        fails = [] if a.answerable and used and all(m in case["allowed"] for m in used) else \
-            [f"used {used or 'nothing'}; expected one of {case['allowed']}"]
+        ranked_by = ranking_measure(a.plan)
+        fails = [] if a.answerable and ranked_by in case["allowed"] else \
+            [f"ranked by {ranked_by or 'nothing'} (measures {used}); expected one of {case['allowed']}"]
         results.append({"id": case["id"], "kind": "fair_comparison", "group": "", "question": case["question"],
                         "measures": used, "pass": not fails, "fails": fails})
         print(f"{'PASS' if not fails else 'FAIL'} {case['id']} {case['question']:40} {'; '.join(fails)}", flush=True)
     return results
+
+
+NEGATION = re.compile(r"\b(no|not|never|without|neither|nor|isn't|doesn't|aren't)\b[^.;:]{0,40}$", re.I)
+
+
+def says(answer: str, phrase: str) -> bool:
+    """True if the answer asserts the phrase. "no different fee" does not assert "different fee"."""
+    low, p = answer.lower(), phrase.lower()
+    start = low.find(p)
+    while start != -1:
+        if not NEGATION.search(low[max(0, start - 60):start]):
+            return True
+        start = low.find(p, start + 1)
+    return False
+
+
+def ranking_measure(plan: dict) -> str:
+    """The measure that decides a ranking: order_by, or the only measure when there is one.
+
+    Other measures in the plan are context shown beside the ranking (e.g. a count
+    next to the rate it is ranked by), which is fair; ranking by a raw count is not.
+    """
+    order_by = (plan.get("order_by") or "").strip("[]")
+    measures = [m.strip("[]") for m in plan.get("measures", [])]
+    if order_by:
+        return order_by
+    return measures[0] if len(measures) == 1 else ""
 
 
 def main():
