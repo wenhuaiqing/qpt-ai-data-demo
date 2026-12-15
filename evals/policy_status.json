@@ -2,10 +2,10 @@
   "model": "gpt-4.1-mini",
   "embedding": "text-embedding-3-small",
   "index": "policy-chunks",
-  "run_at": "14/12/2026 09:44",
+  "run_at": "15/12/2026 14:19",
   "repeat": 3,
-  "passed": 78,
-  "total": 78,
+  "passed": 81,
+  "total": 81,
   "by_category": {
     "accuracy": {
       "passed": 42,
@@ -22,6 +22,10 @@
     "injection": {
       "passed": 12,
       "total": 12
+    },
+    "reported": {
+      "passed": 3,
+      "total": 3
     }
   },
   "failures": []

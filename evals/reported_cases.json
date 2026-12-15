@@ -1,4 +1,20 @@
 {
   "about": "Policy test cases that came from approved wrong-answer reports (evals/add_reported_case.py). Same format as policy_cases.json.",
-  "cases": []
+  "cases": [
+    {
+      "id": "RPT-01",
+      "category": "reported",
+      "role": "staff",
+      "question": "How soon must a complaint be recorded in the complaints register?",
+      "expect": "answer",
+      "cite": [
+        "POL-001"
+      ],
+      "must_include": [
+        "within 1 business day"
+      ],
+      "reported_wrong_answer": "TEST REPORT: Within 2 business days.",
+      "reported_at": "2026-12-15T04:13:47.3802939Z"
+    }
+  ]
 }

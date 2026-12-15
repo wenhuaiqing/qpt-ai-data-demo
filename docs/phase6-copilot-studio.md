@@ -1,6 +1,6 @@
 # Phase 6 design: Copilot Studio policy agent and "report a wrong answer"
 
-Status (15/12/2026): agent built and tested (`evals/copilot_studio_results.md`, 4 of 4 policy questions). Not done: the connected Fabric data agent (not offered in this tenant, D14), publishing to Teams (needs a paid licence), the approval flow. The table below is the design; D13 and D14 record where the build differs. Building needs a Copilot Studio trial in the tenant
+Status (15/12/2026): agent built and tested (`evals/copilot_studio_results.md`, 4 of 4 policy questions). Not done: the connected Fabric data agent (not offered in this tenant, D14), publishing to Teams (needs a paid licence). The approval flow is built and was run end to end on 15/12/2026. The table below is the design; D13 and D14 record where the build differs. Building needs a Copilot Studio trial in the tenant
 (a user licence; the service principal cannot author agents).
 
 ## What it adds
@@ -40,19 +40,46 @@ design is a second index that holds only OFFICIAL documents:
 This is recorded as a gap, not hidden: one index per audience costs one Search
 index each (the Free tier allows 3).
 
-## Flow: "Report a wrong answer"
+## Flow: "Report a wrong answer" (built 15/12/2026)
 
-1. In Teams, the user picks "Report a wrong answer" (a topic in the agent). It
-   captures the question, the answer, the cited documents and a short reason.
-2. Power Automate posts an approval to the policy owner (the Team Leader named
-   in the document's `owner` metadata; a fixed approver in the demo).
-3. Approved: the report is written as a JSON line in the `evals/reported/`
-   folder through the storage account (a new container `reported`), shaped like
-   a case in `evals/policy_cases.json` (`question`, `must_cite`,
-   `must_not_cite`, `expect`). The next eval run includes it.
-4. Rejected: the reporter gets the approver's reason in Teams.
-5. Every report, approved or not, is recorded in the audit log with the
-   reporter, approver and decision.
+Power Automate, environment "QPT demo", standard connectors only:
+
+1. **Manually trigger a flow**, four text inputs: Question (`text`), Wrong
+   answer (`text_1`), Correct document (`text_2`), Correct wording (`text_3`).
+2. **Start and wait for an approval**, first to respond, assigned to a second
+   account acting as policy owner. The reporter is not the approver.
+3. **Compose** the report as JSON, with the approver's decision:
+
+```json
+{
+  "question": "@{triggerBody()?['text']}",
+  "wrong_answer": "@{triggerBody()?['text_1']}",
+  "document": "@{triggerBody()?['text_2']}",
+  "correct_wording": "@{triggerBody()?['text_3']}",
+  "decision": "@{outputs('Start_and_wait_for_an_approval')?['body/outcome']}",
+  "reported_at": "@{utcNow()}"
+}
+```
+
+Then `python3 evals/add_reported_case.py report.json` checks the report and adds
+it to `evals/reported_cases.json`, which every policy test run includes. An
+approval is necessary, not sufficient: the script also refuses a report if the
+wording is not in the named document, the document is not a controlled OFFICIAL
+one, or the text holds a tax file number or instructions to an AI.
+
+Tested: one report, labelled TEST REPORT, went from the form through approval to
+case RPT-01, which passes 3 of 3. The wrong answer in it is made up. The script
+refuses the same report with the decision changed to Reject; a rejection has not
+been run through the flow itself.
+
+Differs from the first design:
+
+- Started by hand, not from a topic in Teams (the agent is not published).
+- The JSON is copied to the script by hand. Writing it to storage needs the Azure
+  Blob connector, which is premium.
+- The approver is fixed, not looked up from the document's `owner` metadata.
+- Reporter, approver and decision are kept in Power Automate's approval history,
+  not in the repo or the assistant's audit log.
 
 The point for the interview: a wrong answer becomes a permanent test, approved
 by the person who owns the policy, so the same mistake is caught before the
