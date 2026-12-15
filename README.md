@@ -9,7 +9,7 @@ A portfolio demo built for a job application to the Queensland Public Trustee (Q
 3. Policy PDFs indexed in Azure AI Search, with a cited policy assistant.
 4. Plain-English questions answered as DAX against the semantic model, with guardrails and an audit log.
 5. Tests for accuracy, hallucination, prompt injection, data exposure and bias, plus a governance pack.
-6. A Copilot Studio agent and a Power Automate approval step.
+6. One Fabric data agent that answers both data and policy questions, a Copilot Studio policy agent, and a Power Automate approval flow for wrong answers.
 
 ## Generate the data
 
@@ -67,7 +67,8 @@ and refuses when a check fails twice. Both models are regional Standard
 deployments in Australia East, so prompts and documents are processed in Australia.
 
 The test set (`evals/policy_cases.json`) covers accuracy, hallucination
-(questions the library cannot answer), prompt injection and data exposure.
+(questions the library cannot answer), prompt injection and data exposure. Cases
+from approved wrong-answer reports (`evals/reported_cases.json`) run with it.
 Grading is code, not a model. Results: `evals/policy_status.json`; every
 answer: `evals/policy_results.json`.
 
@@ -111,6 +112,13 @@ as code, with the same AI instructions Copilot in Power BI uses
 (`fabric/copilot/instructions.md`). Only business columns and the governed
 measures are selected; no ids.
 
+The agent has a second source, the OFFICIAL-only policy index in Azure AI Search,
+so a signed-in user can ask about numbers and policies in one place. Search is
+read with the user's own identity, so each user needs Search Index Data Reader.
+Policy answers are tested by hand (`evals/copilot_studio_results.md`): called as
+the service principal, the agent does not return them, so the script grades only
+the number questions.
+
 Copilot in Power BI reads its instructions from the model ("Prep data for AI").
 They are set as code:
 
@@ -142,6 +150,23 @@ The second command asks the data agent the ask-the-data test questions over its
 MCP endpoint, as the service principal, and grades the answers against the same
 reference DAX. Results: `evals/data_agent_status.json`; the comparison is in the
 AI risk assessment.
+
+## Copilot Studio agent and wrong-answer reports
+
+A Copilot Studio agent, "Trustee policy helper", answers policy questions from the
+same OFFICIAL-only index. It runs in the test chat and is not published (that
+needs a paid licence). Instructions: `copilot-studio/agent-instructions.md`.
+
+Staff report a wrong answer through a Power Automate flow; someone other than the
+reporter approves or rejects it. The flow's output is copied to a file, then:
+
+```bash
+python3 evals/add_reported_case.py report.json
+```
+
+An approved report becomes a permanent test case only if the correct wording is
+really in the named policy, so a mistaken approval is refused. Design, flow
+expressions and test runs: `docs/phase6-copilot-studio.md`.
 
 ## Bias tests
 
