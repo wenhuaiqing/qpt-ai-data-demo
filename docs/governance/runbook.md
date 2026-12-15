@@ -43,6 +43,8 @@ Then run every test suite (README) and compare with the recorded status files.
 - Service principal secret: `.env` locally, Container Apps secret if deployed; expires 31/12/2027. Rotate with `az ad app credential reset`, update both.
 - Azure OpenAI and Search keys are read at run time from Azure, never stored. Rotate in the portal; nothing else changes.
 - The service principal is a capacity admin and workspace member; it is not a tenant admin.
+- The Copilot Studio connection "QPT policy search admin" holds the search service's **secondary** admin key. After the demo, or if it may have leaked: `az search admin-key renew --key-kind secondary --service-name srch-qptai -g rg-trustee-ai`; only that connection stops working. The query key `copilot-studio` is unused and can be deleted.
+- Copilot Studio trial and the QPT demo environment expire around 14/01/2027; the trial can be extended from the Microsoft 365 admin center (Your products, Extend end date).
 
 ## Costs
 
