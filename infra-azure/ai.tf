@@ -87,3 +87,21 @@ resource "azurerm_cognitive_deployment" "embed" {
   }
   depends_on = [azurerm_cognitive_deployment.chat]
 }
+
+# Authors who add the index to a Fabric data agent. Microsoft's setup page asks
+# for Search Index Data Contributor (it can add or change documents) as well as
+# Reader (authors are also listed in search_readers); the Azure Reader role lets the data agent's dialog see the service
+# (name and settings only, no keys or data). Staff get search_readers only.
+locals {
+  search_author_roles = {
+    for pair in setproduct(var.search_authors, ["Search Index Data Contributor", "Reader"]) :
+    "${pair[0]}|${pair[1]}" => { principal = pair[0], role = pair[1] }
+  }
+}
+
+resource "azurerm_role_assignment" "search_authors" {
+  for_each             = local.search_author_roles
+  scope                = azurerm_search_service.main.id
+  role_definition_name = each.value.role
+  principal_id         = each.value.principal
+}

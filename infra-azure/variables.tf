@@ -72,3 +72,9 @@ variable "search_readers" {
   type        = list(string)
   default     = []
 }
+
+variable "search_authors" {
+  description = "Entra object ids who add the search index to a Fabric data agent (Search Index Data Contributor and Azure Reader; list them in search_readers too)."
+  type        = list(string)
+  default     = []
+}

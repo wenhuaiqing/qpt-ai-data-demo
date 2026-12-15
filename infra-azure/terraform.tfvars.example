@@ -2,3 +2,4 @@ subscription_id    = "00000000-0000-0000-0000-000000000000"
 budget_alert_email = "you@example.com"
 capacity_admins    = ["fabric-admin@<tenant>.onmicrosoft.com", "<service principal object id>"]
 search_readers     = [] # Entra object ids of Fabric data agent users
+search_authors     = [] # Entra object ids of people who add the index to a data agent
