@@ -68,9 +68,10 @@ wording is not in the named document, the document is not a controlled OFFICIAL
 one, or the text holds a tax file number or instructions to an AI.
 
 Tested: one report, labelled TEST REPORT, went from the form through approval to
-case RPT-01, which passes 3 of 3. The wrong answer in it is made up. The script
-refuses the same report with the decision changed to Reject; a rejection has not
-been run through the flow itself.
+case RPT-01, which passes 3 of 3. The wrong answer in it is made up. A second
+report (TEST REPORT 2, with a made-up correction of "within 9 business days") was
+rejected in the flow, and the script refused it. The script also refuses that
+wording when the decision is changed to Approve, because POL-001 does not say it.
 
 Differs from the first design:
 
