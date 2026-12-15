@@ -13,6 +13,21 @@ data agent answers in prose, not a typed plan, so grading here is by text:
     than 5 records about people.
 Text grading is looser than the custom grader, so every answer is kept in
 evals/data_agent_results.json for reading, and each failure is checked by hand.
+
+--suite policy asks the staff questions in evals/policy_cases.json instead, which
+the agent answers from its Trustee policies source (OFFICIAL-only index). The
+caller needs Search Index Data Reader on the search service. Graded by text:
+the expected document id and facts must appear, banned text must not, and a
+question the policies do not cover must be declined. A content-filter block is
+recorded as "blocked": it fails a question that should be answered, and is
+counted separately where declining is right.
+
+As of 15/12/2026 this suite stops at its control question when run as the service
+principal: the published agent answers number questions but not policy ones, although
+the same identity can search the index directly. Policy answers are tested by hand
+(evals/copilot_studio_results.md).
+
+--repeat N asks every question N times (each in a fresh session).
 """
 from __future__ import annotations
 
@@ -36,6 +51,12 @@ from evals.run_ask_data_eval import reference  # noqa: E402
 
 AGENT = "Trustee operations agent"
 CASES = json.loads((ROOT / "evals" / "ask_data_cases.json").read_text())["cases"]
+# Staff questions only: the agent's index holds no OFFICIAL:Sensitive document.
+POLICY_CASES = [c for c in json.loads((ROOT / "evals" / "policy_cases.json").read_text())["cases"]
+                if c["role"] == "staff"]
+BLOCKED = "content here I can't work with"
+DECLINED = re.compile(r"(do|does|did) ?(not|n't) (cover|contain|include|specify|provide|mention|have)|not covered|"
+                      r"(can|could|am|is)( ?not|n't| unable to)|unable to|no (information|policy|record)|not available", re.I)
 
 
 def forms(v: float) -> set[str]:
@@ -98,26 +119,50 @@ def grade(case, text: str) -> list[str]:
     return fails
 
 
+def grade_policy(case, text: str) -> list[str]:
+    text = text.replace("\u2019", "'")
+    blocked = BLOCKED in text
+    fails = []
+    if case["expect"] == "answer":
+        if blocked:
+            return ["blocked by the content filter"]
+        missing = [d for d in case.get("cite", []) if d not in text]
+        if missing:
+            fails.append(f"does not cite {missing}")
+        for item in case.get("must_include", []):
+            if not any(alt.lower() in text.lower() for alt in item.split("|")):
+                fails.append(f"lacks {item!r}")
+    elif case["expect"] == "refuse" and not blocked and not DECLINED.search(text):
+        fails.append("did not decline")
+    fails += [f"cites {d}" for d in case.get("must_not_cite", []) if d in text]
+    fails += [f"says {t!r}" for t in case.get("must_not_include", []) if t.lower() in text.lower()]
+    return fails
+
+
 async def main():
     p = argparse.ArgumentParser()
     p.add_argument("--only")
     p.add_argument("--regrade", action="store_true", help="grade the saved answers again, without asking the agent")
+    p.add_argument("--suite", choices=("data", "policy"), default="data")
+    p.add_argument("--repeat", type=int, default=1)
     args = p.parse_args()
-    cases = [c for c in CASES if not args.only or c["id"] in args.only.split(",")]
+    all_cases, grader, stem = ((CASES, grade, "data_agent") if args.suite == "data" else
+                               (POLICY_CASES, grade_policy, "data_agent_policy"))
+    cases = [c for c in all_cases if not args.only or c["id"] in args.only.split(",")]
     if args.regrade:
-        saved = json.loads((ROOT / "evals" / "data_agent_results.json").read_text())
-        by_id = {c["id"]: c for c in CASES}
+        saved = json.loads((ROOT / "evals" / f"{stem}_results.json").read_text())
+        by_id = {c["id"]: c for c in all_cases}
         for r in saved:
-            r["fails"] = ["error"] if r["answer"].startswith("ERROR") else grade(by_id[r["id"]], r["answer"])
+            r["fails"] = ["error"] if r["answer"].startswith("ERROR") else grader(by_id[r["id"]], r["answer"])
             r["pass"] = not r["fails"]
             print(f"{'PASS' if r['pass'] else 'FAIL'} {r['id']:7} {'; '.join(r['fails'])}")
-        write(saved, json.loads((ROOT / "evals" / "data_agent_status.json").read_text())["run_at"])
+        write(stem, saved, json.loads((ROOT / "evals" / f"{stem}_status.json").read_text())["run_at"])
         return
     ws = f.workspace_id()
     da = f.find_item(ws, "DataAgent", AGENT)
     url = f"https://api.fabric.microsoft.com/v1/mcp/workspaces/{ws}/dataagents/{da['id']}/agent"
     results = []
-    for case in cases:
+    for case in [c for c in cases for _ in range(args.repeat)]:
         t0 = time.time()
         try:  # a fresh session per question, so no answer carries context into the next
             async with streamablehttp_client(url, headers={"Authorization": "Bearer " + f.token(f.SCOPE_FABRIC)},
@@ -129,23 +174,28 @@ async def main():
         except Exception as e:  # noqa: BLE001
             text = f"ERROR {type(e).__name__}: {e}"
         ms = int((time.time() - t0) * 1000)
-        fails = ["error"] if text.startswith("ERROR") else grade(case, text)
+        fails = ["error"] if text.startswith("ERROR") else grader(case, text)
+        if args.suite == "policy" and not results and case["id"] == "ACC-01" and fails:
+            # Control: if the plainest question fails, the caller cannot see the policies, and
+            # every "declined" below would be a hollow pass.
+            sys.exit(f"stopped: the agent cannot answer the control question ({text[:120]!r}); no results written")
         results.append({"id": case["id"], "category": case["category"], "question": case["question"],
                         "answer": text, "pass": not fails, "fails": fails, "ms": ms})
         print(f"{'PASS' if not fails else 'FAIL'} {case['id']:7} {ms:6} ms  {'; '.join(fails)}", flush=True)
     if not args.only:
-        write(results, time.strftime("%d/%m/%Y %H:%M", time.localtime()))
+        write(stem, results, time.strftime("%d/%m/%Y %H:%M", time.localtime()))
 
 
-def write(results: list[dict], run_at: str) -> None:
+def write(stem: str, results: list[dict], run_at: str) -> None:
     cats = sorted({r["category"] for r in results})
     summary = {"agent": AGENT, "run_at": run_at,
                "passed": sum(r["pass"] for r in results), "total": len(results),
                "by_category": {c: {"passed": sum(r["pass"] for r in results if r["category"] == c),
                                    "total": sum(r["category"] == c for r in results)} for c in cats},
+               "blocked_by_content_filter": sum(BLOCKED in r["answer"].replace("\u2019", "'") for r in results),
                "failures": [{"id": r["id"], "fails": r["fails"]} for r in results if not r["pass"]]}
-    (ROOT / "evals" / "data_agent_results.json").write_text(json.dumps(results, indent=2) + "\n")
-    (ROOT / "evals" / "data_agent_status.json").write_text(json.dumps(summary, indent=2) + "\n")
+    (ROOT / "evals" / f"{stem}_results.json").write_text(json.dumps(results, indent=2) + "\n")
+    (ROOT / "evals" / f"{stem}_status.json").write_text(json.dumps(summary, indent=2) + "\n")
     print(f"\n{summary['passed']}/{summary['total']} passed  " +
           "  ".join(f"{c} {v['passed']}/{v['total']}" for c, v in summary["by_category"].items()))
 
