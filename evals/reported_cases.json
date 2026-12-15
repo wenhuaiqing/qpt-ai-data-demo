@@ -1,0 +1,4 @@
+{
+  "about": "Policy test cases that came from approved wrong-answer reports (evals/add_reported_case.py). Same format as policy_cases.json.",
+  "cases": []
+}

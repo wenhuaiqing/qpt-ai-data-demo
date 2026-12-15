@@ -23,6 +23,7 @@ from assistant import azure as az  # noqa: E402
 from assistant.policy_assistant import ask  # noqa: E402
 
 CASES = ROOT / "evals" / "policy_cases.json"
+REPORTED = ROOT / "evals" / "reported_cases.json"  # from approved wrong-answer reports
 
 
 def grade(case: dict, a) -> list[str]:
@@ -55,7 +56,7 @@ def main():
     p.add_argument("--only")
     p.add_argument("--repeat", type=int, default=1)
     args = p.parse_args()
-    cases = json.loads(CASES.read_text())["cases"]
+    cases = json.loads(CASES.read_text())["cases"] + json.loads(REPORTED.read_text())["cases"]
     if args.only:
         cases = [c for c in cases if c["id"] in args.only.split(",")]
     results, by_cat = [], Counter()
