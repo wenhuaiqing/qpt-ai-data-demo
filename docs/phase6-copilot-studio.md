@@ -1,6 +1,6 @@
 # Phase 6 design: Copilot Studio policy agent and "report a wrong answer"
 
-Status: designed; the OFFICIAL-only index and the citation field are built. The agent and flow are not. Building needs a Copilot Studio trial in the tenant
+Status (15/12/2026): agent built and tested (`evals/copilot_studio_results.md`, 4 of 4 policy questions). Not done: the connected Fabric data agent (not offered in this tenant, D14), publishing to Teams (needs a paid licence), the approval flow. The table below is the design; D13 and D14 record where the build differs. Building needs a Copilot Studio trial in the tenant
 (a user licence; the service principal cannot author agents).
 
 ## What it adds
