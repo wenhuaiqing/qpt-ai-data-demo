@@ -32,7 +32,21 @@ resource "azurerm_search_service" "main" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "free"
-  tags                = azurerm_resource_group.main.tags
+  # Keys or Entra sign-in. Scripts and the Copilot Studio connection use keys;
+  # the Fabric data agent queries the index as the signed-in user, so that
+  # user needs a data-plane role below.
+  local_authentication_enabled = true
+  authentication_failure_mode  = "http401WithBearerChallenge"
+  tags                         = azurerm_resource_group.main.tags
+}
+
+# Read-only access to the indexes for people who use the Fabric data agent's
+# policy source. Search Index Data Reader cannot change an index.
+resource "azurerm_role_assignment" "search_readers" {
+  for_each             = toset(var.search_readers)
+  scope                = azurerm_search_service.main.id
+  role_definition_name = "Search Index Data Reader"
+  principal_id         = each.value
 }
 
 resource "azurerm_cognitive_account" "openai" {

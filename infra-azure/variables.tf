@@ -66,3 +66,9 @@ variable "embed_capacity" {
   type    = number
   default = 30
 }
+
+variable "search_readers" {
+  description = "Entra object ids given Search Index Data Reader on the search service (Fabric data agent users)."
+  type        = list(string)
+  default     = []
+}

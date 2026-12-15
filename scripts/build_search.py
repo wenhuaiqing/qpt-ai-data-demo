@@ -94,6 +94,8 @@ def definitions(index_name: str, item: str, folder: str | None):
             *[meta(n) for n in META_FIELDS],
             # Copilot Studio uses this field as the citation for a chunk.
             {"name": "metadata_storage_path", "type": "Edm.String", "retrievable": True},
+            # The Fabric data agent shows citations only from a field named url (or path, filePath...).
+            {"name": "url", "type": "Edm.String", "retrievable": True},
         ],
         "vectorSearch": {
             "algorithms": [{"name": "hnsw", "kind": "hnsw", "hnswParameters": {"metric": "cosine"}}],
@@ -124,6 +126,7 @@ def definitions(index_name: str, item: str, folder: str | None):
                     {"name": "text_vector", "source": "/document/pages/*/text_vector"},
                     *[{"name": n, "source": f"/document/{n}"} for n in META_FIELDS],
                     {"name": "metadata_storage_path", "source": "/document/metadata_storage_path"},
+                    {"name": "url", "source": "/document/metadata_storage_path"},
                 ],
             }],
             "parameters": {"projectionMode": "skipIndexingParentDocuments"},
