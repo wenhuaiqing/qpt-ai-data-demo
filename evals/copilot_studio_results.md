@@ -43,9 +43,13 @@ the agent's test chat; checked by hand against `policies/source/` and the model.
 | What approvals are needed for a payment above $10,000? | Pass | Second officer at Senior level, PRO-020 s3. Blocked in the chat above, answered in a new chat. |
 | Which office has the most complaints? | Partial | First run: count only (Brisbane, 496), ignoring the count-and-rate rule. Second run: count and rate side by side, all figures correct, but for FY2025-26 only, which was not asked (it said so). Instruction added: no period means all years in the extract. |
 
-Open question, 15/12/2026: the tests above were probably all on the draft. Called
-as the demo service principal, the published agent says the policies do not cover
-every policy question, although its settings match the draft and the same identity
-can search the index directly. Either Fabric does not support the search source for
-service principals, or the published version does not use it. To be settled by a
-signed-in user asking the published version.
+Published version, 15/12/2026: asked by Belinda in the published view, "How long do
+we have to acknowledge a complaint?" was answered correctly (2 business days, POL-001
+s4). The other policy questions above were asked before that check, probably on the
+draft, whose settings are identical.
+
+Called as the demo service principal, the same published agent says the policies do
+not cover any policy question, although that identity can search the index directly.
+Microsoft's service principal page does not list Azure AI Search among the supported
+sources. So policy answers are tested by hand, signed in as a person; the number
+questions are tested by script.

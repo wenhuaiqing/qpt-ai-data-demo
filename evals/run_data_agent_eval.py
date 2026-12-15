@@ -24,7 +24,8 @@ counted separately where declining is right.
 
 As of 15/12/2026 this suite stops at its control question when run as the service
 principal: the published agent answers number questions but not policy ones, although
-the same identity can search the index directly. Policy answers are tested by hand
+the same identity can search the index directly. A signed-in person does get policy
+answers from the published agent, so they are tested by hand
 (evals/copilot_studio_results.md).
 
 --repeat N asks every question N times (each in a fresh session).
