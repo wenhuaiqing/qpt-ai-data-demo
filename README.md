@@ -2,6 +2,8 @@
 
 A portfolio demo built for a job application to the Queensland Public Trustee (QPT), AI and Data Developer/Analyst. Not affiliated with or endorsed by QPT. All data is synthetic; office names are Queensland places, not QPT's offices, volumes or processes.
 
+Built with Claude Code, with help from a friend who set up the environment and directed the initial build. Belinda Zhao built the Copilot Studio agent and approval flow, connected the policy source and tested the agents.
+
 ## What it shows
 
 1. Synthetic trustee data (`generator/`): source-system extracts with seeded data-quality defects and a truth file the pipeline never reads.
