@@ -36,6 +36,8 @@ Then run every test suite (README) and compare with the recorded status files.
 | Prompt shield blocks many questions | Look for a newly indexed document with instruction-like text; the ingest report flags these. |
 | Data-quality check fails (`check_dq.py` exits 1) | Do not publish the model refresh. Compare `dq_issues.csv` with the previous run. |
 | Query API fails on every query, even `EVALUATE ROW("x", 1)`; refresh fails with `DMTS_MonikerWithUnboundDataSources` | Someone opened the model in the web editor, which drops the fixed-identity connection binding (seen 14/12/2026). Rebind with `bind_fixed_identity` in `scripts/build_fabric.py`, refresh, then run `check_suppression.py`. |
+| Fabric data agent answers "There's content here I can't work with", then blocks every later question | Click Clear chat and ask again: a flagged turn stays in the conversation and the content filter blocks the rest of that chat (seen 15/12/2026). |
+| Adding the Azure AI Search source to the data agent fails with "Something went wrong" | The author needs Search Index Data Contributor and the Azure Reader role on the search service as well as Search Index Data Reader (`search_authors` in infra-azure), and the service must accept Entra sign-in. Reader alone was not enough (15/12/2026). |
 | Capacity throttling (slow report, Copilot errors) | Fabric Capacity Metrics app; Copilot and data agent use the same F2 as the report. |
 
 ## Keys and access

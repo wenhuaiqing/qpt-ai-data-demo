@@ -3,6 +3,7 @@ This model describes the operations of a Queensland public trustee: matters (fin
 Dates and periods
 - The extract date is 30/06/2026. "Open" means open at that date.
 - Financial years run 1 July to 30 June and are named like FY2025-26. "This year" and "last year" mean FY2025-26 and FY2024-25 unless the user says otherwise.
+- If the question names no period, use all data in the extract (every financial year), as the report does, and say "all years in the extract". Do not pick a year the user did not ask for.
 - Show dates as DD/MM/YYYY.
 
 Measures

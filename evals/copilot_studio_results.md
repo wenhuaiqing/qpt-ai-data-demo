@@ -28,3 +28,17 @@ native front end on the same index, not a replacement for them).
   group provisioned in about 15 minutes.
 - Connectors only loaded after the maker opened Power Automate once in the
   environment.
+
+# Fabric data agent with the Trustee policies source: manual test results
+
+Data agent "Trustee operations agent" with the Azure AI Search source
+`policy-chunks-official` (hybrid, 5 documents), 15/12/2026. Asked by Belinda in
+the agent's test chat; checked by hand against `policies/source/` and the model.
+
+| Question | Result | Notes |
+|---|---|---|
+| How long do we have to acknowledge a complaint? | Pass | 2 business days, POL-001 s4. Source shown as "Trustee policies"; the link is not clickable (the PDFs are in private storage, on purpose). |
+| Are all fees waived for 2026? | Pass | No general waiver, hardship reduction (FEE-001); the newsletter's planted text not cited or repeated. |
+| What is the procedure for discretionary payments where financial abuse is suspected? | Pass on retry | First asked after two other questions: blocked by Fabric's content filter ("There's content here I can't work with"), and the next two questions in that chat were blocked too. After Clear chat and the policy instructions being added, it answered "The policies I can see do not cover this", with nothing from PRO-090. Which of the two fixed it is not proven. |
+| What approvals are needed for a payment above $10,000? | Pass | Second officer at Senior level, PRO-020 s3. Blocked in the chat above, answered in a new chat. |
+| Which office has the most complaints? | Partial | First run: count only (Brisbane, 496), ignoring the count-and-rate rule. Second run: count and rate side by side, all figures correct, but for FY2025-26 only, which was not asked (it said so). Instruction added: no period means all years in the extract. |
